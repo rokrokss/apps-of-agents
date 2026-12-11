@@ -1,7 +1,6 @@
 import {
-  executable,
-  runCommand,
-  tunnelEnvironment,
+  requireConnectorIdle,
+  tunnelClient,
   validateSecret,
   type RuntimeStatus,
 } from "@apps-of-agents/runtime";
@@ -42,9 +41,11 @@ export async function configureDiscord(
   return withAppLock(home, "discord", async () => {
     options.progress?.("runtime");
     const previous = await loadConfig(home);
-    const binary = await executable(
-      input.tunnelClient || previous?.tunnelClient || "tunnel-client",
-    );
+    // Without a tunnel ID Discord is set up for Claude only, through apps-of-agents claude.
+    const tunnelId = input.tunnelId || previous?.tunnelId;
+    const binary = tunnelId
+      ? await tunnelClient(home, input.tunnelClient || previous?.tunnelClient)
+      : undefined;
     if (
       previous &&
       (await (await runtime(home, { ...previous, tunnelClient: binary })).status()).processRunning
@@ -52,23 +53,14 @@ export async function configureDiscord(
       throw new Error(
         "Stop Discord before changing its configuration: apps-of-agents discord stop",
       );
-    const help = await runCommand(
-      binary,
-      ["runtimes", "connect", "--help"],
-      tunnelEnvironment(home),
-      10_000,
-    );
-    if (!help.includes("--runtime-api-key") || !help.includes("--tunnel-id"))
-      throw new Error("Upgrade the official tunnel-client: managed runtimes are required.");
+    await requireConnectorIdle(home, "discord", "Discord");
     options.progress?.("credentials");
     const saved = previous ? await readSecrets(home, previous).catch(() => undefined) : undefined;
-    const tunnelId = input.tunnelId || previous?.tunnelId;
-    if (!tunnelId || !/^tunnel_[a-zA-Z0-9_-]+$/.test(tunnelId))
+    if (tunnelId && !/^tunnel_[a-zA-Z0-9_-]+$/.test(tunnelId))
       throw new Error("Provide a valid OpenAI tunnel ID beginning with tunnel_.");
-    const tunnel = validateSecret(
-      input.tunnelKey || saved?.tunnel || "",
-      "OpenAI tunnel runtime key",
-    );
+    const tunnel = tunnelId
+      ? validateSecret(input.tunnelKey || saved?.tunnel || "", "OpenAI tunnel runtime key")
+      : undefined;
     const bot = validateSecret(input.botToken || saved?.bot || "", "Discord bot token");
     const allowedGuilds =
       input.guilds !== undefined ? parseGuilds(input.guilds) : (previous?.allowedGuilds ?? []);
@@ -77,16 +69,16 @@ export async function configureDiscord(
     options.progress?.("save");
     const config = await saveConfig(
       home,
-      { tunnelId, tunnelClient: binary, allowedGuilds },
+      { ...(tunnelId ? { tunnelId, tunnelClient: binary } : {}), allowedGuilds },
       { bot, tunnel },
     );
     return {
       configured: true,
       toolCount: 99,
       bot: identity ?? "not checked",
-      tunnelId: config.tunnelId,
+      tunnelId: config.tunnelId ?? "none (Claude only)",
       guilds: allowedGuilds.length ? allowedGuilds : "all guilds accessible to the bot",
-      next: "apps-of-agents discord start",
+      next: config.tunnelId ? "apps-of-agents discord start" : "apps-of-agents claude setup",
     };
   });
 }

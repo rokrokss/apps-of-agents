@@ -113,6 +113,13 @@ export async function startWebUi(options: {
       );
       return;
     }
+    const claude = /^\/api\/claude\/(setup|tailscale|start|stop|approve|deny|disconnect)$/.exec(
+      path,
+    );
+    if (claude && request.method === "POST") {
+      json(200, await service.claude(claude[1]!, await jsonBody(request)));
+      return;
+    }
     const match =
       /^\/api\/(discord|telegram|whatsapp|reddit)\/(setup|login|start|stop|restart|password|cancel)$/.exec(
         path,

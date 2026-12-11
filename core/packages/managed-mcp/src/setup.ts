@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import * as prompts from "@clack/prompts";
-import { executable, runCommand, tunnelEnvironment, validateSecret } from "@apps-of-agents/runtime";
+import { requireConnectorIdle, tunnelClient, validateSecret } from "@apps-of-agents/runtime";
 import { loadConfig, readSecrets } from "./config.js";
 
 export interface SetupOptions {
@@ -24,17 +24,7 @@ export async function prepareSetup(home: string, app: string, options: SetupOpti
     ? await readSecrets(home, app, previous).catch(() => ({}) as Record<string, string>)
     : {};
   const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY && !options.json);
-  const tunnelClient = await executable(
-    options.tunnelClient || previous?.tunnelClient || "tunnel-client",
-  );
-  const help = await runCommand(
-    tunnelClient,
-    ["runtimes", "connect", "--help"],
-    tunnelEnvironment(home),
-    10_000,
-  );
-  if (!help.includes("--runtime-api-key") || !help.includes("--tunnel-id"))
-    throw new Error("Upgrade the official tunnel-client: managed runtimes are required.");
+  await requireConnectorIdle(home, app, app);
   const value = async (
     provided: string | undefined,
     existing: string | undefined,
@@ -60,23 +50,38 @@ export async function prepareSetup(home: string, app: string, options: SetupOpti
       throw new Error(`Provide ${flag} FILE, or run setup in an interactive terminal.`);
     return validateSecret(answer(await prompts.password({ message: label })), label);
   };
-  const tunnelId = await value(
-    options.tunnelId,
-    previous?.tunnelId,
-    "OpenAI tunnel ID",
-    "--tunnel-id tunnel_…",
-  );
+  // Without a tunnel ID the app is set up for Claude only, through apps-of-agents claude.
+  const tunnelId =
+    options.tunnelId?.trim() ||
+    previous?.tunnelId ||
+    (interactive
+      ? answer(
+          await prompts.text({
+            message: "OpenAI tunnel ID (leave blank to use it from Claude only)",
+            placeholder: "tunnel_…",
+          }),
+        ).trim()
+      : "") ||
+    undefined;
+  const binary = tunnelId
+    ? await tunnelClient(home, options.tunnelClient || previous?.tunnelClient)
+    : undefined;
   options.progress?.("credentials");
-  if (!/^tunnel_[a-zA-Z0-9_-]+$/.test(tunnelId))
+  if (tunnelId && !/^tunnel_[a-zA-Z0-9_-]+$/.test(tunnelId))
     throw new Error(
       "Invalid tunnel ID. Obtain one from https://platform.openai.com/settings/organization/tunnels",
     );
-  const tunnel = await credential(
-    options.tunnelKeyFile,
-    saved.tunnel,
-    "OpenAI tunnel runtime key",
-    "--tunnel-key-file",
-    options.tunnelKey,
-  );
-  return { previous, saved, interactive, value, credential, tunnelId, tunnelClient, tunnel };
+  const tunnel = tunnelId
+    ? await credential(
+        options.tunnelKeyFile,
+        saved.tunnel,
+        "OpenAI tunnel runtime key",
+        "--tunnel-key-file",
+        options.tunnelKey,
+      )
+    : undefined;
+  // Settings and credentials to save; both leave the tunnel out when there is none.
+  const tunnelSettings = tunnelId ? { tunnelId, tunnelClient: binary } : {};
+  const tunnelCredentials: Record<string, string> = tunnel ? { tunnel } : {};
+  return { previous, saved, interactive, value, credential, tunnelSettings, tunnelCredentials };
 }

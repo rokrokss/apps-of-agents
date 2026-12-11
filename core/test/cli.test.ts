@@ -4,6 +4,7 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { createServer, type AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 import { fixture } from "./helpers.js";
 
@@ -100,5 +101,101 @@ test(
         return result.ok === false && result.checks[0].ok === true;
       },
     );
+  },
+);
+
+test(
+  "a Claude-only app is served by the connector the claude commands manage",
+  { timeout: 60_000 },
+  async (t) => {
+    const { home } = await fixture(t);
+    const run = (...args: string[]) => exec(process.execPath, [cli, "--home", home, ...args]);
+    const fails = (pattern: RegExp, ...args: string[]) =>
+      assert.rejects(run(...args), (error: Error & { stderr: string }) =>
+        pattern.test(error.stderr),
+      );
+    const port = await new Promise<number>((resolve) => {
+      const server = createServer().listen(0, "127.0.0.1", () => {
+        const { port } = server.address() as AddressInfo;
+        server.close(() => resolve(port));
+      });
+    });
+    t.after(() => run("claude", "stop").catch(() => undefined));
+    const publicUrl = "https://connector.example.test";
+    const setupClaude = () =>
+      run(
+        "claude",
+        "setup",
+        "--public-url",
+        publicUrl,
+        "--apps",
+        "discord",
+        "--port",
+        String(port),
+        "--json",
+      );
+
+    await fails(
+      /Set up discord first/,
+      "claude",
+      "setup",
+      "--public-url",
+      publicUrl,
+      "--apps",
+      "discord",
+    );
+    const botFile = join(home, "input-bot");
+    await writeFile(botFile, "fake-bot-token");
+    const discord = JSON.parse(
+      (await run("discord", "setup", "--bot-token-file", botFile, "--skip-validation", "--json"))
+        .stdout,
+    );
+    assert.equal(discord.tunnelId, "none (Claude only)");
+    assert.equal(discord.next, "apps-of-agents claude setup");
+    assert.equal(JSON.parse((await run("discord", "status", "--json")).stdout).state, "no tunnel");
+    await fails(/no OpenAI tunnel/, "discord", "start");
+
+    await fails(
+      /https:\/\//,
+      "claude",
+      "setup",
+      "--public-url",
+      "http://insecure.test",
+      "--apps",
+      "discord",
+    );
+    await fails(
+      /Unknown app slack/,
+      "claude",
+      "setup",
+      "--public-url",
+      publicUrl,
+      "--apps",
+      "slack",
+    );
+    const saved = JSON.parse((await setupClaude()).stdout);
+    assert.deepEqual(saved.urls, [{ app: "discord", url: `${publicUrl}/discord/mcp` }]);
+    assert.equal(JSON.parse((await run("claude", "status", "--json")).stdout).running, false);
+
+    const started = JSON.parse((await run("claude", "start", "--json")).stdout);
+    assert.equal(started.running, true);
+    assert.equal(started.apps[0].url, `${publicUrl}/discord/mcp`);
+    const anonymous = await fetch(`http://127.0.0.1:${port}/discord/mcp`, { method: "POST" });
+    assert.equal(anonymous.status, 401);
+    await fails(
+      /Claude connector is running Discord/,
+      "discord",
+      "setup",
+      "--bot-token-file",
+      botFile,
+      "--skip-validation",
+    );
+    await fails(/Stop the Claude connector/, "claude", "setup", "--apps", "discord");
+    await fails(/No pending request/, "claude", "approve", "0000-0000");
+    assert.deepEqual(JSON.parse((await run("claude", "connections", "--json")).stdout), []);
+
+    const stopped = JSON.parse((await run("claude", "stop", "--json")).stdout);
+    assert.equal(stopped.running, false);
+    await assert.rejects(fetch(`http://127.0.0.1:${port}/discord/mcp`, { method: "POST" }));
   },
 );

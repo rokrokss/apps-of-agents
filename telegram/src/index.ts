@@ -50,13 +50,13 @@ export const telegram: ManagedIntegration = {
     const c = await saveConfig(
       home,
       "telegram",
-      { tunnelId: setup.tunnelId, tunnelClient: setup.tunnelClient, settings: { apiId } },
-      { tunnel: setup.tunnel, apiHash },
+      { ...setup.tunnelSettings, settings: { apiId } },
+      { ...setup.tunnelCredentials, apiHash },
     );
     return {
       configured: true,
       installed: !options.skipInstall,
-      tunnelId: c.tunnelId,
+      tunnelId: c.tunnelId ?? "none (Claude only)",
       toolCount: TOOL_COUNT,
       next: options.skipInstall
         ? "apps-of-agents telegram install, then apps-of-agents telegram login"

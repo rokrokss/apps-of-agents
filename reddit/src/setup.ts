@@ -30,7 +30,14 @@ export async function setup(home: string, options: SetupOptions) {
     if (given || existing || !interactive) return given || existing;
     return answer<string>(await prompts.text({ message }));
   }
-  const tunnelId = await value(options.tunnelId, previous?.tunnelId, "OpenAI tunnel ID (tunnel_…)");
+  const tunnelId =
+    (
+      await value(
+        options.tunnelId,
+        previous?.tunnelId,
+        "OpenAI tunnel ID (tunnel_…, leave blank to use Reddit from Claude only)",
+      )
+    )?.trim() || undefined;
   const outboxChannel = await value(
     options.outboxChannel,
     previous?.outboxChannelId,
@@ -54,12 +61,14 @@ export async function setup(home: string, options: SetupOptions) {
       throw new Error(`Provide ${flag} FILE, or run setup in an interactive terminal.`);
     return validateSecret(answer<string>(await prompts.password({ message: label })), label);
   }
-  const tunnelKey = await credential(
-    options.tunnelKeyFile,
-    saved?.tunnel,
-    "OpenAI tunnel runtime key",
-    "--tunnel-key-file",
-  );
+  const tunnelKey = tunnelId
+    ? await credential(
+        options.tunnelKeyFile,
+        saved?.tunnel,
+        "OpenAI tunnel runtime key",
+        "--tunnel-key-file",
+      )
+    : undefined;
   const botToken = await credential(
     options.botTokenFile,
     saved?.bot,

@@ -57,6 +57,12 @@ The bot operates as a bot, not as your personal Discord account. Granting server
 not bypass Discord's role hierarchy or server feature requirements. See the
 [upstream tool guide](https://github.com/PaSympa/discord-mcp#readme).
 
+### Use from Claude
+
+To use Discord from Claude or Claude Duet, add it to the
+[Claude connector](../core/docs/claude-connector.md). Leave the tunnel ID blank in setup to use
+Discord only from Claude (steps 2, 3 and 5 are then not needed), or keep the tunnel to use both.
+
 ### Non-interactive setup
 
 Create private files containing one token/key each, then use file paths:

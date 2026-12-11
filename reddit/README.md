@@ -92,6 +92,11 @@ finishes a draft instead of checking `reddit_get_draft`.
 
    Once the dot has subscribed, `status` and the setup center show it.
 
+To use Reddit from Claude or Claude Duet, add it to the
+[Claude connector](../core/docs/claude-connector.md) and leave the tunnel ID blank (step 3), or keep
+the tunnel to use both. Claude gets the seven tools; `reddit.draft.finished` is delivered only to
+OpenAI dots.
+
 For non-interactive setup, pass `--tunnel-id`, `--tunnel-key-file` and `--bot-token-file` as well,
 and `--json` for machine-readable output. `--skip-validation` saves without contacting Discord.
 

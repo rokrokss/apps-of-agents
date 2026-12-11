@@ -10,7 +10,8 @@ flowchart LR
     CLI[apps-of-agents CLI] -->|Configure and manage| Tunnel
 ```
 
-One local Discord server process runs per managed tunnel. The stdio adapter loads private
+One local Discord server process runs per managed tunnel, or under the
+[Claude connector](#claude-connector) when Claude uses Discord. The stdio adapter loads private
 configuration and forwards process streams and shutdown signals. It does not interpret or rewrite
 tool calls. There is no Discord HTTP listener or MCP Events subsystem.
 
@@ -22,7 +23,8 @@ tool calls. There is no Discord HTTP listener or MCP Events subsystem.
 | `whatsapp/`                  | Local Go bridge and Python server, pairing and supervision                      |
 | `reddit/`                    | Local MCP over Discord channels; `reddit/devvit/` is the bridge app on Reddit   |
 | `core/packages/managed-mcp/` | Local code/dependency preparation, private config, lifecycle CLI, child cleanup |
-| `core/packages/runtime/`     | Private storage, quoting, official tunnel management                            |
+| `core/packages/runtime/`     | Private storage, quoting, official tunnel management, connector relay           |
+| `core/packages/connector/`   | Claude connector: OAuth, MCP over HTTP, app processes, owner controls           |
 | `kakaotalk/`, `recly/`       | Externally maintained integration references                                    |
 
 The common runtime has no Discord dependency. It uses an app ID, data directory, executable command,
@@ -86,3 +88,37 @@ next to the SDK's handshake, reads the outbox every 30 seconds for finished draf
 `reddit.draft.finished` to subscribed dots as signed webhooks. Its subscriptions and event inbox are
 in `reddit/events.json`. The bridge keeps request metadata, its read position and the copy index in
 the installation's Redis on Reddit.
+
+## Claude connector
+
+Claude connects from Anthropic's cloud, so Claude support is a separate process: one connector per
+data directory, started by `claude start` and published by the owner through Tailscale Funnel or a
+reverse proxy. See the [Claude guide](claude-connector.md) for setup and the security model.
+
+```mermaid
+flowchart LR
+    Claude[Claude · Claude Duet] -->|HTTPS| Public[Funnel or reverse proxy]
+    Public --> Gateway["Public listener · 127.0.0.1:3220<br/>OAuth + /&lt;app&gt;/mcp"]
+    Gateway --> Router[App router]
+    Router -->|Private stdio| Apps[One MCP process per app]
+    Internal["Internal listener · random loopback port"] --> Router
+    Owner[Setup center · CLI] -->|Status, approvals, connections| Internal
+    Tunnel[tunnel-client] -->|stdio| Relay[relay.js] -->|Upgrade| Internal
+```
+
+The public listener implements OAuth for Claude's client ID metadata document and MCP over HTTP at
+`/<app>/mcp`. It answers `initialize`, `server/discover`, `ping`, `tools/list` and `tools/call`,
+wrapping results in the MCP 2026-07-28 envelope when a request asks for that version and in plain
+results otherwise. The router starts each served app with the same stdio entrypoint a tunnel runs,
+restarts it with backoff, and forwards requests and cancellations without rewriting tool calls.
+
+Each app may run only one MCP process: Telegram and WhatsApp hold a per-app lock for their session,
+and Reddit's event inbox has one writer. So when the connector serves an app that also has an OpenAI
+tunnel, `tunnel-client` starts `relay.js` instead of the app. The relay opens an HTTP Upgrade to the
+internal listener with the token from `connector/process.json` and pipes newline JSON-RPC both ways;
+the connector answers the relay's handshake from the app's own and forwards every other request
+unchanged. Settings for a served app change only while the connector is stopped.
+
+Connector state is in `connector/` in the private data directory: `config.json` (public address,
+port, apps), `state.json` (grants and token digests), `process.json` (internal port and token while
+running) and `connector.log`.

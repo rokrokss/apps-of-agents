@@ -704,7 +704,8 @@ footer > span:last-child {
 .detail-heading > .badge {
   margin-left: auto;
 }
-#detail > .intro {
+#detail > .intro,
+#claude > .intro {
   margin: 19px 0 25px;
   max-width: 650px;
 }
@@ -1321,4 +1322,84 @@ input::placeholder {
   .runtime-actions {
     flex-wrap: wrap;
   }
+}
+.claude {
+  background: #f8ece4;
+  color: #b4643f;
+}
+#claude > .panel {
+  margin-bottom: 24px;
+}
+.claude-offer {
+  align-items: center;
+}
+.claude-offer > div {
+  flex: 1;
+}
+.claude-offer .info-icon {
+  border-color: #c9a184;
+  color: #b4643f;
+}
+.claude-apps {
+  border: 0;
+  padding: 0;
+  margin: 22px 0 0;
+}
+.claude-apps legend {
+  font-size: 12px;
+  font-weight: 550;
+  color: #5e7056;
+  margin-bottom: 9px;
+}
+.claude-apps label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 22px 8px 0;
+  font-weight: 500;
+}
+.claude-apps label.unavailable {
+  color: #adb5a4;
+}
+.claude-apps input {
+  width: auto;
+  margin: 0;
+}
+.claude-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-top: 1px solid #edf0e8;
+  font-size: 12px;
+  color: #7b8870;
+}
+.claude-row:first-child {
+  border-top: 0;
+}
+.claude-row > div {
+  min-width: 0;
+}
+.claude-row strong {
+  display: block;
+  font-weight: 550;
+  color: #596e4e;
+}
+.claude-row code {
+  font-size: 12px;
+  color: #708363;
+  overflow-wrap: anywhere;
+}
+.claude-row .approval-code {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 18px;
+  letter-spacing: 2px;
+  color: #2c5b43;
+}
+.claude-actions {
+  display: flex;
+  gap: 10px;
 }

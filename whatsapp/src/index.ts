@@ -34,16 +34,16 @@ export const whatsapp: ManagedIntegration = {
     const c = await saveConfig(
       home,
       "whatsapp",
-      { tunnelId: setup.tunnelId, tunnelClient: setup.tunnelClient, settings: { bridgePort } },
+      { ...setup.tunnelSettings, settings: { bridgePort } },
       {
-        tunnel: setup.tunnel,
+        ...setup.tunnelCredentials,
         bridgeToken: setup.saved.bridgeToken ?? randomBytes(32).toString("hex"),
       },
     );
     return {
       configured: true,
       installed: !options.skipInstall,
-      tunnelId: c.tunnelId,
+      tunnelId: c.tunnelId ?? "none (Claude only)",
       bridgePort: Number(bridgePort),
       toolCount: TOOL_COUNT,
       next: options.skipInstall

@@ -2,7 +2,7 @@
   "name": "@apps-of-agents/discord",
   "version": "0.1.0",
   "private": true,
-  "description": "All Discord MCP tools over OpenAI Secure MCP Tunnel",
+  "description": "All Discord MCP tools over OpenAI Secure MCP Tunnel or Claude",
   "type": "module",
   "exports": {
     ".": "./dist/index.js"

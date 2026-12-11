@@ -44,6 +44,13 @@
             id="nav-reddit"
           ></span>
         </button>
+        <div class="nav-divider"></div>
+        <button class="nav-item" data-select="claude">
+          <span class="nav-icon claude">C</span>Claude<span
+            class="nav-status"
+            id="nav-claude"
+          ></span>
+        </button>
       </nav>
       <div class="sidebar-bottom">
         <span class="local-light"></span> Running on your computer
@@ -105,6 +112,17 @@
                 >Other platforms & installation help ↗</a
               >
             </div>
+          </div>
+          <div class="prerequisite claude-offer">
+            <span class="info-icon">C</span>
+            <div>
+              <strong>Also use your apps from Claude and Claude Duet</strong>
+              <p>
+                Serve the apps you set up here to Claude as custom connectors, through a public
+                HTTPS address you control.
+              </p>
+            </div>
+            <button class="secondary" data-select="claude">Set up Claude</button>
           </div>
           <section class="how">
             <p class="eyebrow">FROM YOUR APP TO YOUR AI</p>
@@ -434,7 +452,10 @@
               <section id="tunnel-screen" class="panel" hidden>
                 <p class="eyebrow">STEP 02 / PRIVATE TUNNEL</p>
                 <h2>A path to your AI.</h2>
-                <p class="panel-intro">Connect this app through your own OpenAI tunnel.</p>
+                <p class="panel-intro">
+                  Connect this app through your own OpenAI tunnel. Using it only from Claude? Leave
+                  both fields blank.
+                </p>
                 <div class="guide-box">
                   <strong id="tunnel-app-title">Create a tunnel for Discord</strong>
                   <ol>
@@ -465,7 +486,7 @@
                     >Tunnel permissions & help ↗</a
                   >
                 </div>
-                <label for="tunnel-id">Tunnel ID</label
+                <label for="tunnel-id">Tunnel ID <span class="saved-label">Optional</span></label
                 ><input
                   id="tunnel-id"
                   name="tunnelId"
@@ -566,6 +587,8 @@
                   ><button class="secondary" data-action="stop" id="stop-button">Stop tunnel</button
                   ><button class="secondary" data-action="login" id="login-button">
                     Sign in again</button
+                  ><button class="secondary" data-select="claude" id="open-claude" hidden>
+                    Open Claude settings</button
                   ><button class="text-button" id="edit-settings">Edit settings</button>
                 </div>
               </div>
@@ -686,6 +709,122 @@
               </div>
             </section>
           </div>
+        </section>
+        <section id="claude" hidden>
+          <button class="back-link" data-select="overview">← All apps</button>
+          <div class="detail-heading">
+            <div class="app-icon claude">C</div>
+            <div>
+              <p class="eyebrow">CUSTOM CONNECTORS</p>
+              <h1>Claude</h1>
+            </div>
+            <span id="claude-status" class="badge"></span>
+          </div>
+          <p class="intro">
+            Claude and Claude Duet reach your apps through one connector on this computer. Claude
+            signs in with OAuth, and you approve each connection here.
+          </p>
+          <div id="claude-issue" class="notice" hidden></div>
+          <div class="connection-strip">
+            <span id="claude-dot" class="runtime-dot"></span>
+            <div>
+              <strong id="claude-title"></strong>
+              <p id="claude-description"></p>
+            </div>
+            <div class="runtime-actions">
+              <button class="secondary" data-claude="start" id="claude-start">
+                Start connector</button
+              ><button class="secondary" data-claude="stop" id="claude-stop">Stop connector</button>
+            </div>
+          </div>
+          <section id="claude-pending" class="panel" hidden>
+            <p class="eyebrow">WAITING FOR YOU</p>
+            <h2>Approve a connection.</h2>
+            <p class="panel-intro">
+              Approve only a code that matches the one Claude’s sign-in page shows you now.
+            </p>
+            <div id="claude-approvals"></div>
+          </section>
+          <form id="claude-form" class="panel" autocomplete="off">
+            <p class="eyebrow">STEP 01 / PUBLIC ADDRESS</p>
+            <h2>A way in for Claude.</h2>
+            <p class="panel-intro">
+              Claude connects from the internet, so the connector needs a public HTTPS address that
+              forwards to it. Only the connector is exposed; this setup center stays on your
+              computer.
+            </p>
+            <div class="guide-box">
+              <strong>With Tailscale Funnel</strong>
+              <ol>
+                <li>Fill in your Tailscale address below and save.</li>
+                <li>
+                  Turn on Funnel for the connector port yourself:
+                  <code id="funnel-command">tailscale funnel --bg 3220</code>
+                  <button type="button" class="text-button" id="copy-funnel">Copy</button>
+                </li>
+              </ol>
+              <p>
+                Any HTTPS reverse proxy works too: forward the whole address, unchanged, to
+                <code id="forward-target">127.0.0.1:3220</code>.
+              </p>
+            </div>
+            <label for="public-url">Public HTTPS address</label
+            ><input
+              id="public-url"
+              placeholder="https://your-computer.your-tailnet.ts.net"
+              spellcheck="false"
+              maxlength="512"
+            />
+            <button type="button" class="text-button" id="use-tailscale">
+              Use my Tailscale address
+            </button>
+            <label for="connector-port">Connector port</label
+            ><input id="connector-port" inputmode="numeric" placeholder="3220" maxlength="5" />
+            <fieldset class="claude-apps">
+              <legend>Apps Claude may use</legend>
+              <div id="claude-app-choices"></div>
+              <p class="field-help">
+                Set up an app first to choose it. An app with an OpenAI tunnel keeps it: the tunnel
+                goes through the connector.
+              </p>
+            </fieldset>
+            <div class="panel-actions">
+              <span id="claude-form-help" class="field-help"></span
+              ><button type="submit" class="primary" id="claude-save">
+                Save settings <span>→</span>
+              </button>
+            </div>
+          </form>
+          <section id="claude-guide" class="panel" hidden>
+            <p class="eyebrow">STEP 02 / ADD TO CLAUDE</p>
+            <h2>Add each app to Claude.</h2>
+            <div id="claude-urls"></div>
+            <ol class="finish-steps">
+              <li>
+                In
+                <a href="https://claude.ai" target="_blank" rel="noreferrer">claude.ai ↗</a>, open
+                <strong>Plugins → Add → Add custom connector</strong>.
+              </li>
+              <li>
+                Paste an app’s URL as the <strong>Server URL</strong>. For the OAuth client, choose
+                <strong>Claude’s OAuth client (CIMD)</strong>, then <strong>Add</strong>.
+              </li>
+              <li>
+                Claude opens a sign-in page with a code. Approve that code here or with
+                <code>apps-of-agents claude approve CODE</code>.
+              </li>
+            </ol>
+            <p class="field-help">
+              Claude Duet uses the connectors on your Claude account, so nothing more is needed.
+              Keep this computer, the connector and the public address on while you use them. Claude
+              asks you to sign in again after 30 days.
+            </p>
+          </section>
+          <section id="claude-connections-panel" class="panel" hidden>
+            <p class="eyebrow">CONNECTIONS</p>
+            <h2>Who can use your apps.</h2>
+            <div id="claude-connections"></div>
+          </section>
         </section>
         <footer>
           <span class="footer-dot">●</span>Connections keep running when you close this page.<span

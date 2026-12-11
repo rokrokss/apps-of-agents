@@ -1,7 +1,6 @@
 import {
-  executable,
-  runCommand,
-  tunnelEnvironment,
+  requireConnectorIdle,
+  tunnelClient,
   validateSecret,
   type RuntimeStatus,
 } from "@apps-of-agents/runtime";
@@ -77,31 +76,24 @@ export async function configureReddit(
   return withAppLock(home, "reddit", async () => {
     options.progress?.("runtime");
     const previous = await loadConfig(home);
-    const binary = await executable(
-      input.tunnelClient || previous?.tunnelClient || "tunnel-client",
-    );
+    // Without a tunnel ID Reddit is set up for Claude only, through apps-of-agents claude.
+    const tunnelId = input.tunnelId || previous?.tunnelId;
+    const binary = tunnelId
+      ? await tunnelClient(home, input.tunnelClient || previous?.tunnelClient)
+      : undefined;
     if (
       previous &&
       (await (await runtime(home, { ...previous, tunnelClient: binary })).status()).processRunning
     )
       throw new Error("Stop Reddit before changing its configuration: apps-of-agents reddit stop");
-    const help = await runCommand(
-      binary,
-      ["runtimes", "connect", "--help"],
-      tunnelEnvironment(home),
-      10_000,
-    );
-    if (!help.includes("--runtime-api-key") || !help.includes("--tunnel-id"))
-      throw new Error("Upgrade the official tunnel-client: managed runtimes are required.");
+    await requireConnectorIdle(home, "reddit", "Reddit");
     options.progress?.("credentials");
     const saved = previous ? await readSecrets(home, previous).catch(() => undefined) : undefined;
-    const tunnelId = input.tunnelId || previous?.tunnelId;
-    if (!tunnelId || !/^tunnel_[a-zA-Z0-9_-]+$/.test(tunnelId))
+    if (tunnelId && !/^tunnel_[a-zA-Z0-9_-]+$/.test(tunnelId))
       throw new Error("Provide a valid OpenAI tunnel ID beginning with tunnel_.");
-    const tunnel = validateSecret(
-      input.tunnelKey || saved?.tunnel || "",
-      "OpenAI tunnel runtime key",
-    );
+    const tunnel = tunnelId
+      ? validateSecret(input.tunnelKey || saved?.tunnel || "", "OpenAI tunnel runtime key")
+      : undefined;
     const bot = validateSecret(input.botToken || saved?.bot || "", "Discord bot token");
     const channels = {
       outboxChannelId: parseSnowflake(
@@ -123,16 +115,20 @@ export async function configureReddit(
     const agentBotId = identity?.id ?? (input.botToken ? undefined : previous?.agentBotId);
     const config = await saveConfig(
       home,
-      { tunnelId, tunnelClient: binary, ...channels, ...(agentBotId ? { agentBotId } : {}) },
+      {
+        ...(tunnelId ? { tunnelId, tunnelClient: binary } : {}),
+        ...channels,
+        ...(agentBotId ? { agentBotId } : {}),
+      },
       { bot, tunnel },
     );
     return {
       configured: true,
       toolCount: TOOL_COUNT,
       bot: identity ?? "not checked",
-      tunnelId: config.tunnelId,
+      tunnelId: config.tunnelId ?? "none (Claude only)",
       agentAuthorId: agentBotId ?? "the bot's user ID",
-      next: "apps-of-agents reddit start",
+      next: config.tunnelId ? "apps-of-agents reddit start" : "apps-of-agents claude setup",
     };
   });
 }

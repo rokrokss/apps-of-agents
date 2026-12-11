@@ -1,12 +1,14 @@
 import { execFile } from "node:child_process";
-import { join } from "node:path";
-import { privateDirectory, redact } from "./storage.js";
+import { isAbsolute, join } from "node:path";
+import { executable, privateDirectory, redact } from "./storage.js";
+import { readConnectorProcess, relayEntry, servedByConnector } from "./connector.js";
 
 export interface TunnelOptions {
-  binary: string;
+  /** tunnel-client; absent with the tunnel when an app is set up for Claude only. */
+  binary?: string;
   home: string;
   app: string;
-  tunnelId: string;
+  tunnelId?: string;
   keyFile: string;
   command: string[];
   secrets?: string[];
@@ -17,7 +19,7 @@ export interface RuntimeStatus {
   processRunning: boolean;
   healthy: boolean;
   ready: boolean;
-  tunnelId: string;
+  tunnelId?: string;
   healthUrl?: string;
   uiUrl?: string;
   logPath?: string;
@@ -70,6 +72,31 @@ export function runCommand(
   });
 }
 
+/** Either no tunnel at all (Claude only), or a tunnel ID with the absolute path of its client. */
+export function validTunnel(value: { tunnelId?: unknown; tunnelClient?: unknown }): boolean {
+  if (value.tunnelId === undefined) return value.tunnelClient === undefined;
+  return (
+    typeof value.tunnelId === "string" &&
+    /^tunnel_[a-zA-Z0-9_-]+$/.test(value.tunnelId) &&
+    typeof value.tunnelClient === "string" &&
+    isAbsolute(value.tunnelClient)
+  );
+}
+
+/** The official tunnel-client at `path` (or on PATH), checked for managed runtimes. */
+export async function tunnelClient(home: string, path?: string): Promise<string> {
+  const binary = await executable(path || "tunnel-client");
+  const help = await runCommand(
+    binary,
+    ["runtimes", "connect", "--help"],
+    tunnelEnvironment(home),
+    10_000,
+  );
+  if (!help.includes("--runtime-api-key") || !help.includes("--tunnel-id"))
+    throw new Error("Upgrade the official tunnel-client: managed runtimes are required.");
+  return binary;
+}
+
 export class TunnelRuntime {
   readonly alias: string;
   readonly env: NodeJS.ProcessEnv;
@@ -79,9 +106,29 @@ export class TunnelRuntime {
     this.env = tunnelEnvironment(options.home);
   }
 
+  private requireTunnel(): { binary: string; tunnelId: string } {
+    const { binary, tunnelId, app } = this.options;
+    if (!binary || !tunnelId)
+      throw new Error(
+        `${app} has no OpenAI tunnel. Add one with apps-of-agents ${app} setup --tunnel-id tunnel_…, or use it from Claude: apps-of-agents claude start.`,
+      );
+    return { binary, tunnelId };
+  }
+
+  // An app the Claude connector serves already has its one MCP process inside the connector.
+  private async mcpCommand(): Promise<string[]> {
+    const { home, app } = this.options;
+    if (!(await servedByConnector(home, app))) return this.options.command;
+    if (!(await readConnectorProcess(home)))
+      throw new Error(
+        `The Claude connector serves ${app}, so its tunnel goes through the connector. Start it first: apps-of-agents claude start`,
+      );
+    return [process.execPath, relayEntry(), home, app];
+  }
+
   private async invoke(args: string[]): Promise<Record<string, unknown>> {
     try {
-      const output = await runCommand(this.options.binary, [...args, "--json"], this.env);
+      const output = await runCommand(this.requireTunnel().binary, [...args, "--json"], this.env);
       const result: unknown = JSON.parse(output);
       if (!result || typeof result !== "object" || Array.isArray(result))
         throw new Error("Invalid tunnel-client response.");
@@ -92,6 +139,8 @@ export class TunnelRuntime {
   }
 
   async status(): Promise<RuntimeStatus> {
+    if (!this.options.tunnelId || !this.options.binary)
+      return { state: "no tunnel", processRunning: false, healthy: false, ready: false };
     let result: Record<string, unknown>;
     try {
       result = await this.invoke(["runtimes", "status", this.alias]);
@@ -120,6 +169,8 @@ export class TunnelRuntime {
   }
 
   async start(): Promise<RuntimeStatus> {
+    const { tunnelId } = this.requireTunnel();
+    const command = await this.mcpCommand();
     await privateDirectory(this.options.home);
     await privateDirectory(join(this.options.home, "tunnel-state"));
     const profiles = join(this.options.home, this.options.app, "tunnel-profiles");
@@ -130,11 +181,11 @@ export class TunnelRuntime {
       "--alias",
       this.alias,
       "--tunnel-id",
-      this.options.tunnelId,
+      tunnelId,
       "--runtime-api-key",
       `file:${this.options.keyFile}`,
       "--mcp-command",
-      quoteCommand(this.options.command),
+      quoteCommand(command),
       "--profile-dir",
       profiles,
     ]);
@@ -149,14 +200,15 @@ export class TunnelRuntime {
   }
 
   async doctor(): Promise<Record<string, unknown>> {
+    const { tunnelId } = this.requireTunnel();
     return this.invoke([
       "doctor",
       "--control-plane.tunnel-id",
-      this.options.tunnelId,
+      tunnelId,
       "--control-plane.api-key",
       `file:${this.options.keyFile}`,
       "--mcp.command",
-      quoteCommand(this.options.command),
+      quoteCommand(await this.mcpCommand()),
       "--health.listen-addr",
       "127.0.0.1:0",
     ]);

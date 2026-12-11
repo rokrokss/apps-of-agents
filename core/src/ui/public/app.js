@@ -28,7 +28,8 @@ try {
   token = new URLSearchParams(location.hash.slice(1)).get("token") || "";
 }
 if (location.hash) history.replaceState(null, "", location.pathname);
-if (!["overview", ...apps].includes(selected)) selected = "overview";
+const sections = ["overview", ...apps, "claude"];
+if (!sections.includes(selected)) selected = "overview";
 let state;
 let loading = false;
 let initialized = false;
@@ -42,6 +43,8 @@ let connectionNotice = false;
 let qrKey = "";
 let qrExpires = 0;
 let passwordKey = "";
+let claudeMarkup = "";
+let claudeBusy = false;
 const currentJob = () => state?.jobs?.[selected];
 const questions = {
   discord: "Show me my Discord servers and their channels.",
@@ -101,8 +104,26 @@ function status(app) {
     return { text: app.healthy ? "Getting ready" : "Check connection", style: "warning" };
   if (!botApps.includes(app.id) && !app.sessionSaved)
     return { text: "Sign-in needed", style: "warning" };
+  if (!app.tunnelId) {
+    // Claude only: the connector, not a tunnel, serves this app.
+    const served = claudeApp(app.id);
+    if (!served) return { text: "Add to Claude", style: "" };
+    if (!state.claude.running) return { text: "Connector stopped", style: "" };
+    return served.state === "ready"
+      ? { text: "Claude ready", style: "ready" }
+      : {
+          text: served.state === "failed" ? "Check connection" : "Getting ready",
+          style: "warning",
+        };
+  }
   return { text: "Stopped", style: "" };
 }
+const claudeApp = (id) => state?.claude?.apps?.find((app) => app.id === id);
+const appReady = (app) =>
+  Boolean(
+    (app.ready && app.processRunning && app.healthy) ||
+    (!app.tunnelId && state?.claude?.running && claudeApp(app.id)?.state === "ready"),
+  );
 function renderCards() {
   const cards = state?.apps.filter((app) => app.kind === "built-in") || [
     { id: "discord", name: "Discord", tools: 99 },
@@ -123,15 +144,12 @@ function renderCards() {
     cardsMarkup = markup;
   }
   $("next-step").disabled = !initialized;
-  const ready = cards.filter((app) => app.ready && app.processRunning && app.healthy).length;
+  const ready = cards.filter(appReady).length;
   $("connection-count").textContent = initialized
-    ? `${ready} of ${cards.length} tunnels ready`
+    ? `${ready} of ${cards.length} ready`
     : "Checking connections…";
-  for (const app of cards)
-    $("nav-" + app.id).classList.toggle(
-      "ready",
-      Boolean(app.ready && app.processRunning && app.healthy),
-    );
+  for (const app of cards) $("nav-" + app.id).classList.toggle("ready", appReady(app));
+  $("nav-claude").classList.toggle("ready", Boolean(state?.claude?.running));
 }
 function setScreen(next, focus = false) {
   screen = next;
@@ -165,18 +183,20 @@ function populateSettings() {
   $("inbox-channel").value = app?.inboxChannelId || "";
   $("bridge-bot").value = app?.bridgeBotId || "";
   $("hash-saved").hidden = !app?.credentialsSaved;
-  for (const id of ["bot-saved", "reddit-bot-saved", "key-saved"])
-    $(id).hidden = !app?.credentialsSaved;
+  for (const id of ["bot-saved", "reddit-bot-saved"]) $(id).hidden = !app?.credentialsSaved;
+  // A Claude-only app has credentials but no tunnel key.
+  const keySaved = Boolean(app?.credentialsSaved && app?.tunnelId);
+  $("key-saved").hidden = !keySaved;
   for (const id of ["bot-help", "reddit-bot-help"])
     $(id).textContent = app?.credentialsSaved
       ? "Leave blank to keep your saved bot token, or paste a new one."
       : "Stored privately on this computer. It won’t be shown again.";
-  $("key-help").textContent = app?.credentialsSaved
+  $("key-help").textContent = keySaved
     ? "Leave blank to keep your saved runtime key, or paste a new one."
     : "Your key is saved locally and never returned to this page.";
 }
 function selectApp(id) {
-  if (!["overview", ...apps].includes(id)) return;
+  if (!sections.includes(id)) return;
   clearSecrets();
   clearLoginUi();
   selected = id;
@@ -189,8 +209,13 @@ function selectApp(id) {
     .querySelectorAll(".nav-item")
     .forEach((element) => element.classList.toggle("active", element.dataset.select === id));
   $("overview").hidden = id !== "overview";
-  $("detail").hidden = id === "overview";
-  if (id === "overview") return;
+  $("claude").hidden = id !== "claude";
+  $("detail").hidden = id === "overview" || id === "claude";
+  if (id === "claude") {
+    populateClaude();
+    renderClaude();
+  }
+  if (id === "overview" || id === "claude") return;
   const app = appById(id) || {
     id,
     name: id === "whatsapp" ? "WhatsApp" : id[0].toUpperCase() + id.slice(1),
@@ -297,7 +322,7 @@ function renderEvents(app) {
         (status.queued ? ` ${status.queued} waiting to retry.` : "");
 }
 function renderDetail() {
-  if (selected === "overview") return;
+  if (selected === "overview" || selected === "claude") return;
   const app = appById(selected);
   if (!app) return;
   const badge = status(app);
@@ -308,19 +333,27 @@ function renderDetail() {
   const job = currentJob();
   const busy = job?.status === "running" || submitting;
   const ready = app.ready && app.processRunning && app.healthy;
-  $("runtime-dot").classList.toggle("ready", Boolean(ready));
-  $("runtime-title").textContent = ready
-    ? "Your private tunnel is ready"
-    : app.processRunning
-      ? "Waiting for the tunnel"
-      : "Your tunnel is stopped";
-  $("runtime-description").textContent = ready
-    ? "MCP is available through this tunnel. You can close this page."
-    : app.processRunning
-      ? "Status updates automatically. If this takes too long, stop the tunnel and check your settings."
-      : "Start it to connect from your AI app. Your settings are saved.";
+  const claudeOnly = app.configured && !app.tunnelId;
+  $("runtime-dot").classList.toggle("ready", appReady(app));
+  $("runtime-title").textContent = claudeOnly
+    ? "Used from Claude"
+    : ready
+      ? "Your private tunnel is ready"
+      : app.processRunning
+        ? "Waiting for the tunnel"
+        : "Your tunnel is stopped";
+  $("runtime-description").textContent = claudeOnly
+    ? claudeApp(selected)
+      ? "This app has no OpenAI tunnel. The Claude connector serves it."
+      : "This app has no OpenAI tunnel. Add it in the Claude section to use it from Claude."
+    : ready
+      ? "MCP is available through this tunnel. You can close this page."
+      : app.processRunning
+        ? "Status updates automatically. If this takes too long, stop the tunnel and check your settings."
+        : "Start it to connect from your AI app. Your settings are saved.";
+  $("open-claude").hidden = !claudeOnly;
   $("start-button").hidden =
-    Boolean(app.processRunning) || (!botApps.includes(selected) && !app.sessionSaved);
+    claudeOnly || Boolean(app.processRunning) || (!botApps.includes(selected) && !app.sessionSaved);
   $("login-button").hidden = botApps.includes(selected) || Boolean(app.processRunning);
   $("login-button").textContent = app.sessionSaved ? "Sign in again" : "Sign in with QR";
   $("stop-button").hidden = !app.processRunning;
@@ -367,6 +400,7 @@ function renderDetail() {
       $("back-to-settings").hidden = Boolean(app.processRunning);
       $("retry-start").hidden =
         !app.configured ||
+        !app.tunnelId ||
         job.action === "stop" ||
         (!botApps.includes(selected) && !app.sessionSaved);
       $("retry-stop").hidden = !app.processRunning;
@@ -375,6 +409,213 @@ function renderDetail() {
     }
   }
 }
+// The Claude section: connector settings, its state, approvals and connections.
+function populateClaude() {
+  const claude = state?.claude;
+  if (!claude) return;
+  $("public-url").value = claude.publicUrl || "";
+  $("connector-port").value = claude.port ? String(claude.port) : "";
+  const chosen = new Set((claude.apps || []).map((app) => app.id));
+  const choices = $("claude-app-choices");
+  choices.replaceChildren();
+  for (const app of state.apps.filter((item) => item.kind === "built-in")) {
+    const label = document.createElement("label");
+    const box = document.createElement("input");
+    box.type = "checkbox";
+    box.value = app.id;
+    box.checked = chosen.has(app.id);
+    // Only an app that is set up can be served.
+    box.disabled = !app.configured && !box.checked;
+    label.classList.toggle("unavailable", box.disabled);
+    label.append(box, app.configured ? app.name : `${app.name} (not set up)`);
+    choices.append(label);
+  }
+}
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function button(text, className, data) {
+  const node = element("button", text, className);
+  node.type = "button";
+  Object.assign(node.dataset, data);
+  return node;
+}
+function renderClaude() {
+  const claude = state?.claude;
+  if (!claude) return;
+  const port = claude.port || 3220;
+  $("funnel-command").textContent = `tailscale funnel --bg ${port}`;
+  $("copy-funnel").dataset.copy = `tailscale funnel --bg ${port}`;
+  $("forward-target").textContent = `127.0.0.1:${port}`;
+  $("claude-issue").textContent = claude.issue || "";
+  $("claude-issue").hidden = !claude.issue;
+  const failed = (claude.apps || []).filter((app) => app.state === "failed");
+  $("claude-status").textContent = !claude.configured
+    ? "Not set up"
+    : !claude.running
+      ? "Stopped"
+      : failed.length
+        ? "Needs attention"
+        : "Running";
+  $("claude-status").className =
+    `badge ${claude.running ? (failed.length ? "warning" : "ready") : ""}`;
+  $("claude-dot").classList.toggle("ready", Boolean(claude.running));
+  $("claude-title").textContent = !claude.configured
+    ? "Set up the connector below"
+    : claude.running
+      ? "The connector is running"
+      : "The connector is stopped";
+  $("claude-description").textContent = !claude.configured
+    ? "Choose the public address and the apps Claude may use, then start it."
+    : claude.running
+      ? `${claude.publicUrl} → 127.0.0.1:${claude.port}. Keep this computer on for Claude to reach your apps.`
+      : "Claude can’t reach your apps until you start it. Your settings are saved.";
+  $("claude-start").hidden = !claude.configured || claude.running;
+  $("claude-stop").hidden = !claude.running;
+  $("claude-save").disabled = claudeBusy || claude.running;
+  $("claude-form-help").textContent = claude.running
+    ? "Stop the connector before changing its settings."
+    : "Saving doesn’t start anything. Start the connector above when you’re ready.";
+  document.querySelectorAll("[data-claude]").forEach((node) => (node.disabled = claudeBusy));
+  // Rebuild lists only when they change, so polling keeps keyboard focus.
+  const lists = JSON.stringify([
+    claude.configured && claude.apps,
+    claude.running,
+    claude.pending,
+    claude.connectionList,
+  ]);
+  if (lists === claudeMarkup) return;
+  claudeMarkup = lists;
+  $("claude-guide").hidden = !claude.configured;
+  $("claude-urls").replaceChildren(
+    ...(claude.apps || []).map((app) => {
+      const row = element("div", undefined, "copy-row tunnel-copy");
+      const text = element("div");
+      text.append(
+        element("span", `${app.id.toUpperCase()} SERVER URL`, "eyebrow"),
+        element("code", app.url),
+      );
+      const detail = app.error ? element("p", app.error, "field-help") : undefined;
+      if (detail) text.append(detail);
+      row.append(text, button("Copy URL", "secondary", { copy: app.url }));
+      return row;
+    }),
+  );
+  $("claude-pending").hidden = !claude.pending?.length;
+  $("claude-approvals").replaceChildren(
+    ...(claude.pending || []).map((item) => {
+      const row = element("div", undefined, "claude-row");
+      const text = element("div");
+      text.append(
+        element("code", item.code, "approval-code"),
+        element(
+          "span",
+          `${item.client} wants to use ${item.appName}. Sends you back to ${item.redirectOrigin}.`,
+        ),
+      );
+      const actions = element("div", undefined, "claude-actions");
+      actions.append(
+        button("Deny", "secondary", { claude: "deny", id: item.id }),
+        button("Approve", "primary", { claude: "approve", id: item.id }),
+      );
+      row.append(text, actions);
+      return row;
+    }),
+  );
+  $("claude-connections-panel").hidden = !claude.running;
+  const connections = claude.connectionList || [];
+  $("claude-connections").replaceChildren(
+    ...(connections.length
+      ? connections.map((item) => {
+          const row = element("div", undefined, "claude-row");
+          const text = element("div");
+          const last = item.lastToolAt
+            ? `last used ${new Date(item.lastToolAt).toLocaleString()}`
+            : "no tools used yet";
+          text.append(
+            element("strong", `${item.client} · ${appById(item.app)?.name || item.app}`),
+            element(
+              "span",
+              `Connected ${new Date(item.created).toLocaleDateString()} · ${last}` +
+                (item.current ? "" : " · the address changed, so it must connect again"),
+            ),
+          );
+          row.append(
+            text,
+            button("Disconnect", "secondary", { claude: "disconnect", id: item.id }),
+          );
+          return row;
+        })
+      : [element("p", "No connections yet. Add an app URL in Claude to connect.", "field-help")]),
+  );
+  document.querySelectorAll("[data-claude]").forEach((node) => (node.disabled = claudeBusy));
+}
+async function claudeAction(action, body = {}) {
+  if (claudeBusy) return;
+  notice("");
+  claudeBusy = true;
+  renderClaude();
+  try {
+    const result = await api(`/api/claude/${action}`, body);
+    if (action === "tailscale") {
+      $("public-url").value = result.publicUrl;
+      return;
+    }
+    announce(
+      {
+        setup: "Saved. Start the connector when the public address forwards to it.",
+        start: "The connector is running.",
+        stop: "The connector stopped.",
+        approve: "Approved. Claude continues on its own.",
+        deny: "Denied.",
+        disconnect: "Disconnected.",
+      }[action],
+    );
+  } catch (error) {
+    notice(error.message || "Could not complete this request.");
+  } finally {
+    claudeBusy = false;
+    await refresh();
+    if (action === "setup") populateClaude();
+    renderClaude();
+  }
+}
+$("claude-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const url = $("public-url");
+  url.setCustomValidity(
+    /^https:\/\/[^/\s]+\/?$/.test(url.value.trim())
+      ? ""
+      : "Enter an https:// address, without a path.",
+  );
+  if (!url.reportValidity()) return;
+  const port = $("connector-port");
+  const value = port.value.trim();
+  port.setCustomValidity(
+    !value || (/^\d+$/.test(value) && Number(value) >= 1024 && Number(value) <= 65535)
+      ? ""
+      : "Use a port between 1024 and 65535.",
+  );
+  if (!port.reportValidity()) return;
+  const chosen = [...$("claude-app-choices").querySelectorAll("input:checked")].map(
+    (box) => box.value,
+  );
+  if (!chosen.length) {
+    notice("Choose at least one app for Claude.");
+    return;
+  }
+  void claudeAction("setup", {
+    publicUrl: url.value.trim(),
+    apps: chosen,
+    ...(value ? { port: value } : {}),
+  });
+});
+$("use-tailscale").addEventListener("click", () => void claudeAction("tailscale"));
+for (const id of ["public-url", "connector-port"])
+  $(id).addEventListener("input", () => $(id).setCustomValidity(""));
 async function refresh() {
   if (loading) return;
   if (!token) {
@@ -394,7 +635,10 @@ async function refresh() {
     renderCards();
     $("prerequisite").hidden = state.tunnelClientInstalled;
     if (first) selectApp(selected);
-    else renderDetail();
+    else {
+      renderDetail();
+      renderClaude();
+    }
   } catch (error) {
     connectionNotice = true;
     notice(
@@ -492,16 +736,18 @@ $("setup-form").addEventListener("submit", (event) => {
     if (validAccount()) setScreen("tunnel", true);
     return;
   }
+  // Both fields blank: the app is used from Claude only (or keeps its saved tunnel).
   const tunnel = $("tunnel-id");
   tunnel.setCustomValidity(
-    /^tunnel_[a-zA-Z0-9_-]+$/.test(tunnel.value.trim())
+    !tunnel.value.trim() || /^tunnel_[a-zA-Z0-9_-]+$/.test(tunnel.value.trim())
       ? ""
-      : "Enter your tunnel ID, starting with tunnel_.",
+      : "Enter your tunnel ID, starting with tunnel_, or leave it blank.",
   );
   if (!tunnel.reportValidity()) return;
   const key = $("tunnel-key");
+  const saved = appById(selected);
   key.setCustomValidity(
-    !key.value.trim() && !appById(selected)?.credentialsSaved
+    tunnel.value.trim() && !key.value.trim() && !(saved?.credentialsSaved && saved?.tunnelId)
       ? "Enter your tunnel runtime API key."
       : "",
   );
@@ -551,6 +797,8 @@ document.addEventListener("click", (event) => {
   if (target.dataset.select) selectApp(target.dataset.select);
   if (target.dataset.copy) void copy(target.dataset.copy);
   if (target.dataset.action) void mutate(target.dataset.action);
+  if (target.dataset.claude)
+    void claudeAction(target.dataset.claude, target.dataset.id ? { id: target.dataset.id } : {});
 });
 renderCards();
 void refresh();

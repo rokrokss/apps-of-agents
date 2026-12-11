@@ -1,11 +1,12 @@
 <div align="center">
   <img src="brand/out/banner-1400x560.png" alt="apps of agents: 내 앱을 내 dot에 연결" width="100%" />
   <h1>apps of agents</h1>
-  <p>내 앱을 OpenAI dot에 연결하는 셀프 호스팅 MCP 모음입니다.</p>
+  <p>내 앱을 OpenAI dot과 Claude에 연결하는 셀프 호스팅 MCP 모음입니다.</p>
   <p>
-    <b>Discord·Telegram·WhatsApp·Reddit MCP를 내 컴퓨터에서 실행하고, 나만의 Secure MCP Tunnel로
-    연결합니다.</b><br />
-    나가는 연결만 사용합니다. 공개 서버도, 포트 개방도, ngrok이나 Tailscale Funnel도 필요 없습니다.
+    <b>Discord·Telegram·WhatsApp·Reddit MCP를 내 컴퓨터에서 실행하고, 나만의 Secure MCP Tunnel이나
+    Claude 사용자 지정 커넥터로 연결합니다.</b><br />
+    터널은 나가는 연결만 사용해 공개 서버도 포트 개방도 필요 없습니다. Claude와 Claude Duet은 내가
+    정한 공개 HTTPS 주소로 연결합니다.
   </p>
   <p>
     <a href="https://github.com/rokrokss/apps-of-agents/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rokrokss/apps-of-agents/actions/workflows/ci.yml/badge.svg" /></a>
@@ -17,6 +18,7 @@
     <a href="#설치">설치</a> · <a href="#웹에서-설정하기">웹 설정</a> ·
     <a href="discord/README.md">Discord</a> · <a href="telegram/README.md">Telegram</a> ·
     <a href="whatsapp/README.md">WhatsApp</a> · <a href="reddit/README.md">Reddit</a> ·
+    <a href="#claude와-claude-duet">Claude</a> ·
     <a href="core/docs/architecture.md">Architecture</a> ·
     <a href="README.md">English</a>
   </p>
@@ -27,11 +29,13 @@
 [dots](https://openai.com/ko-KR/index/introducing-dots/)는 ChatGPT에서 상시 작동하는 OpenAI의
 에이전트이며, 플러그인을 통해 여러 앱에 연결됩니다. apps of agents는 직접 실행하는 앱을 여기에
 더합니다. 각 앱은 내 컴퓨터의 로컬 MCP 서버로 실행되고, Secure MCP Tunnel이 공개 서버 없이 지원되는
-OpenAI 클라이언트와 연결합니다. 하나의 명령줄과 로컬 설정 화면으로 모두 관리합니다.
+OpenAI 클라이언트와 연결합니다. 같은 앱을 Claude와 Claude Duet에서도 사용자 지정 커넥터로 쓸 수
+있으며, 내 컴퓨터의 커넥터 하나가 연결마다 내 승인을 받습니다. 하나의 명령줄과 로컬 설정 화면으로
+모두 관리합니다.
 
 | 앱        | 제공 방식                                                                                   |
 | --------- | ------------------------------------------------------------------------------------------- |
-| Discord   | 이 레포에서 실행. 원본 MCP의 **99개 도구 전체**와 Secure MCP Tunnel 지원                    |
+| Discord   | 이 레포에서 실행. 원본 MCP의 **99개 도구 전체**, Secure MCP Tunnel·Claude 지원              |
 | Telegram  | 이 레포에서 실행. chigwell/telegram-mcp의 **139개 도구**, 개인 계정·터널 지원               |
 | WhatsApp  | 이 레포에서 실행. verygoodplugins/whatsapp-mcp의 **17개 도구**, 연결된 기기·터널 지원       |
 | Reddit    | 이 레포에서 실행. 내가 운영하는 서브레딧 하나에 대한 **7개 도구**, Devvit 브리지 경유       |
@@ -47,11 +51,17 @@ Discord **MCP Events는 구현하지 않습니다**. Discord의 예약 이벤트
   <img src="brand/out/how-it-works.png" alt="앱 계정, 내 컴퓨터의 apps of agents, Secure MCP Tunnel, ChatGPT의 내 dot 순서로 연결" width="100%" />
 </p>
 
-계정 정보와 세션은 내 컴퓨터의 비공개 데이터 폴더에 남습니다. 공식 tunnel-client는 OpenAI로 나가는
-HTTPS 연결만 만들기 때문에 포트 개방이나 포트 포워딩, 리버스 프록시가 필요 없고 ngrok·Cloudflare
-Tunnel·Tailscale Funnel로 외부에 노출할 것도 없습니다. apps of agents가 실행하는 어떤 것도
-인터넷에서 직접 접근할 수 없습니다. 이 터널을 ChatGPT에 사용자 지정 MCP 서버로 추가하면 됩니다.
-프로세스와 인증 정보 처리는 [아키텍처 문서](core/docs/architecture.md)를 참고하세요.
+계정 정보와 세션은 내 컴퓨터의 비공개 데이터 폴더에 남습니다. OpenAI 터널을 쓸 때 공식
+tunnel-client는 OpenAI로 나가는 HTTPS 연결만 만들기 때문에 포트 개방이나 포트 포워딩, 리버스
+프록시가 필요 없고 ngrok·Cloudflare Tunnel·Tailscale Funnel로 외부에 노출할 것도 없습니다. 이
+경로에서 apps of agents가 실행하는 어떤 것도 인터넷에서 직접 접근할 수 없습니다. 이 터널을 ChatGPT에
+사용자 지정 MCP 서버로 추가하면 됩니다.
+
+Claude는 Anthropic 클라우드에서 연결하므로, Claude에서 쓰려면 커넥터 하나만 Tailscale Funnel이나
+직접 운영하는 HTTPS 리버스 프록시 뒤에 공개합니다. Claude는 OAuth로 로그인하고, 로그인마다 내
+컴퓨터에서 승인합니다. 설정 화면과 승인은 로컬에 남습니다. 프로세스와 인증 정보 처리는
+[아키텍처 문서](core/docs/architecture.md)를, 커넥터는
+[Claude 가이드](core/docs/claude-connector.md)를 참고하세요.
 
 ## 설치
 
@@ -62,12 +72,13 @@ pnpm install --frozen-lockfile
 pnpm build
 ```
 
-| 필요 항목                                                                      | 용도                                      |
-| ------------------------------------------------------------------------------ | ----------------------------------------- |
-| Node.js 24 이상, pnpm 10                                                       | 전체                                      |
-| [tunnel-client](https://github.com/openai/tunnel-client#install-with-homebrew) | 모든 터널                                 |
-| [uv](https://docs.astral.sh/uv/)                                               | Telegram·WhatsApp (Python 3.12 자동 준비) |
-| Go 1.26 이상, C 컴파일러                                                       | WhatsApp 브리지                           |
+| 필요 항목                                                                          | 용도                                      |
+| ---------------------------------------------------------------------------------- | ----------------------------------------- |
+| Node.js 24 이상, pnpm 10                                                           | 전체                                      |
+| [tunnel-client](https://github.com/openai/tunnel-client#install-with-homebrew)     | 모든 OpenAI 터널                          |
+| [Tailscale](https://tailscale.com/download) 또는 직접 운영하는 HTTPS 리버스 프록시 | Claude 커넥터                             |
+| [uv](https://docs.astral.sh/uv/)                                                   | Telegram·WhatsApp (Python 3.12 자동 준비) |
+| Go 1.26 이상, C 컴파일러                                                           | WhatsApp 브리지                           |
 
 <details>
 <summary><strong>macOS: Homebrew로 한 번에 설치</strong></summary>
@@ -101,8 +112,8 @@ pnpm의 전역 실행 경로가 PATH에 있어야 하고, 이 체크아웃을 �
   먼저 중지하세요.
 - 터널을 중지해도 계정 세션은 해제되지 않습니다. 더 이상 쓰지 않는 컴퓨터는 Telegram·WhatsApp 기기
   목록에서 해제하세요.
-- 노트북이 잠자기에 들어가면 터널 연결이 끊깁니다. `caffeinate -i`는 실행 중에 유휴 잠자기를 막지만,
-  덮개를 닫았을 때의 잠자기는 막지 못합니다.
+- 노트북이 잠자기에 들어가면 터널과 Claude 커넥터 연결이 끊깁니다. `caffeinate -i`는 실행 중에 유휴
+  잠자기를 막지만, 덮개를 닫았을 때의 잠자기는 막지 못합니다.
 
 </details>
 
@@ -122,7 +133,9 @@ Discord·Telegram·WhatsApp·Reddit의 계정·터널 설정부터 상태 확인
 방법까지 화면에서 안내합니다. Reddit은 Reddit에 설치하는 브리지 앱 준비 과정과, 그 앱 설정에 넣을 봇
 ID도 함께 보여줍니다. Telegram·WhatsApp은 웹에 표시된 QR을 휴대폰으로 스캔하고 승인하면 터널이
 시작됩니다. QR은 자동 갱신되며 로그인 취소와 새로고침 후 이어하기도 가능합니다. Telegram의 2단계
-비밀번호는 필요한 경우에만 입력하며 해당 로그인에만 사용하고 저장하지 않습니다.
+비밀번호는 필요한 경우에만 입력하며 해당 로그인에만 사용하고 저장하지 않습니다. **Claude**
+화면에서는 커넥터의 공개 주소와 앱을 저장하고, 시작·중지하고, Claude에 추가할 URL을 복사하고, Claude
+로그인 화면에 표시된 코드를 승인하거나 거부합니다.
 
 <p align="center">
   <img src="brand/out/telegram-login.png" alt="QR 코드로 Telegram 로그인" width="49%" />
@@ -130,9 +143,10 @@ ID도 함께 보여줍니다. Telegram·WhatsApp은 웹에 표시된 QR을 휴�
 </p>
 
 기존 CLI 설정을 재사용합니다. 저장된 키를 유지하려면 입력란을 비워 두세요. 설정을 바꾸거나 다시
-로그인하려면 먼저 해당 터널을 중지합니다. 앱마다 별도의 터널 ID를 사용하세요. CLI도 계속 사용할 수
-있으며 KakaoTalk·Recly는 각 프로젝트 가이드로 연결됩니다. 터널 준비 완료가 실제 도구 호출의 성공을
-뜻하지는 않으므로, 마지막 화면의 예시 질문을 ChatGPT에서 실행해 확인하세요.
+로그인하려면 먼저 해당 터널을 중지합니다. 앱마다 별도의 터널 ID를 사용하고, Claude에서만 쓸 앱은
+터널 ID를 비워 두세요. CLI도 계속 사용할 수 있으며 KakaoTalk·Recly는 각 프로젝트 가이드로
+연결됩니다. 터널 준비 완료가 실제 도구 호출의 성공을 뜻하지는 않으므로, 마지막 화면의 예시 질문을
+ChatGPT에서 실행해 확인하세요.
 
 설정 화면은 `127.0.0.1:3210`에서만 열립니다. 터미널에 출력된 링크에는 관리용 접근 토큰이 있으므로
 공유하지 마세요. 입력한 키는 기존 CLI와 같은 비공개 파일에 저장되며 웹 응답에 다시 포함되지
@@ -141,11 +155,13 @@ ID도 함께 보여줍니다. Telegram·WhatsApp은 웹에 표시된 QR을 휴�
 컴퓨터를 재부팅하면 터널을 다시 시작해야 합니다.
 
 `ui --no-open`은 브라우저를 열지 않고 링크만 출력하고, `ui --port 0`은 빈 포트를 선택합니다.
-`--home /데이터/경로 ui`로 다른 데이터 폴더를 사용할 수 있습니다.
+`--home /데이터/경로 ui`로 다른 데이터 폴더를 사용할 수 있습니다. 설정 화면을 원격·공개로 여는
+방식은 없으며, Claude 커넥터는 OAuth와 MCP 경로만 공개합니다.
 
 ## Discord로 시작하기
 
-Discord 봇 토큰, OpenAI 터널 ID와 실행용 키가 필요합니다.
+Discord 봇 토큰과, ChatGPT에서 쓰려면 OpenAI 터널 ID와 실행용 키가 필요합니다. Discord를
+[Claude](#claude와-claude-duet)에서만 쓰려면 터널 ID를 비워 두세요.
 
 ```sh
 pnpm apps-of-agents discord setup
@@ -181,6 +197,30 @@ pnpm apps-of-agents reddit status
 도구 7개와 이벤트, 제한은 [Reddit 가이드](reddit/README.md)를 참고하세요. Reddit은 OpenAI MCP
 Events를 하나 제공하는 유일한 연동입니다. 초안이 게시·거절·실패·만료되면 `reddit.draft.finished`가
 구독한 dot을 깨웁니다.
+
+## Claude와 Claude Duet
+
+Claude는 같은 앱을 사용자 지정 커넥터로 사용합니다. 내 컴퓨터의 커넥터 프로세스 하나가 선택한 앱을
+각각 `https://<공개 주소>/<앱>/mcp`로 제공하며, 그 앞에 Tailscale Funnel이나 직접 운영하는 HTTPS
+리버스 프록시를 둡니다. Claude Duet은 Claude 계정에 연결된 커넥터를 그대로 쓰므로 따로 할 일이
+없습니다.
+
+```sh
+pnpm apps-of-agents claude setup --tailscale --apps discord,telegram
+tailscale funnel --bg 3220      # 직접 실행: 커넥터 포트 공개
+pnpm apps-of-agents claude start
+pnpm apps-of-agents claude status
+```
+
+claude.ai에서 **Plugins → Add → Add custom connector**를 열고, 앱의 URL을 **Server URL**에 넣은 뒤
+**Claude's OAuth client (CIMD)**를 그대로 두고 **Add**를 누르세요. Claude 로그인 화면에 코드가
+표시되면 설정 화면이나 `claude approve CODE`로 승인합니다. 승인한 연결은 그 앱의 모든 도구를 쓸 수
+있습니다. 30일이 지나면 Claude에서 다시 로그인해야 하고, Duet을 쓰는 동안 컴퓨터·커넥터·공개 주소가
+켜져 있어야 합니다.
+
+OpenAI 터널을 함께 쓸 수도 있습니다. 이때 커넥터가 앱의 MCP 프로세스 하나를 실행하고 터널은 커넥터로
+중계합니다. 설정, 공개되는 범위, 연결 관리는 [Claude 가이드](core/docs/claude-connector.md)를
+참고하세요.
 
 ## 운영
 
@@ -231,14 +271,16 @@ pnpm apps-of-agents discord stop
 | Reddit   | 실행·중지 상태 모두 가능. 봇과 두 채널 접근을 확인합니다.             |
 
 공식 tunnel-client가 백그라운드 프로세스를 관리합니다. 터미널을 닫아도 실행되지만, **재부팅 후에는
-`start`를 다시 실행해야 합니다**. 컴퓨터가 꺼지거나 잠들면 연결도 유지되지 않습니다. 중지해도 설정과
-키는 보존됩니다.
+`start`를 다시 실행해야 합니다**. Claude를 쓴다면 `claude start`도 다시 실행하세요. 컴퓨터가
+꺼지거나 잠들면 연결도 유지되지 않습니다. 중지해도 설정과 키는 보존됩니다.
 
 현재는 첫 구현이며 macOS에서 CLI와 실제 도구 스키마를 검사했습니다. `pnpm test:servers`는 계정
 로그인 없이 레포 내부 Python·Go 코드를 빌드하고 원본 도구 스키마와 비교합니다. 실제 계정 인증·OpenAI
 터널·dot 연결은 사용자 키로 별도 확인해야 합니다. Reddit 브리지는 Reddit에서 요청·승인·게시와 inbox
 수정·삭제 반영까지 확인했지만, Reddit MCP의 터널·dot 연결과 MCP Events 전달은 아직 확인하지
-않았습니다. Linux용 CI 설정은 포함되어 있고, Windows와 부팅 자동 실행은 후속 범위입니다.
+않았습니다. Claude 커넥터의 OAuth와 MCP는 Claude와 같은 방식으로 동작하는 클라이언트와 Claude의 실제
+클라이언트 메타데이터 문서로 로컬에서 확인했지만, claude.ai 연결과 Claude Duet에서의 도구 사용은
+확인하지 않았습니다. Linux용 CI 설정은 포함되어 있고, Windows와 부팅 자동 실행은 후속 범위입니다.
 
 ## 이미지와 라이선스
 

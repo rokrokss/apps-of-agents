@@ -6,12 +6,14 @@ import {
   privateWrite,
   readOptional,
   validateSecret,
+  validTunnel,
 } from "@apps-of-agents/runtime";
 
 export interface RedditConfig {
   version: 1;
-  tunnelId: string;
-  tunnelClient: string;
+  /** The OpenAI tunnel and its client; both are absent when Reddit is used from Claude only. */
+  tunnelId?: string;
+  tunnelClient?: string;
   /** Discord channel the agent writes requests to and the bridge answers in. */
   outboxChannelId: string;
   /** Discord channel the bridge's webhook copies Reddit posts and comments to. */
@@ -49,10 +51,7 @@ export function parseConfig(raw: string): RedditConfig {
   if (
     !value ||
     value.version !== 1 ||
-    typeof value.tunnelId !== "string" ||
-    !/^tunnel_[a-zA-Z0-9_-]+$/.test(value.tunnelId ?? "") ||
-    typeof value.tunnelClient !== "string" ||
-    !value.tunnelClient.startsWith("/") ||
+    !validTunnel(value) ||
     [value.outboxChannelId, value.inboxChannelId, value.bridgeBotId].some(
       (id) => typeof id !== "string" || !SNOWFLAKE.test(id),
     ) ||
@@ -81,15 +80,18 @@ export async function requireConfig(home: string): Promise<RedditConfig> {
 export async function readSecrets(home: string, config: RedditConfig) {
   const paths = secretPaths(home, config);
   const [bot, tunnel] = await Promise.all([readOptional(paths.bot), readOptional(paths.tunnel)]);
-  if (!bot || !tunnel)
+  if (!bot || (config.tunnelId && !tunnel))
     throw new Error("Reddit credentials are missing. Run apps-of-agents reddit setup.");
-  return { bot: validateSecret(bot, "Bot token"), tunnel: validateSecret(tunnel, "Tunnel key") };
+  return {
+    bot: validateSecret(bot, "Bot token"),
+    ...(config.tunnelId ? { tunnel: validateSecret(tunnel!, "Tunnel key") } : {}),
+  };
 }
 
 export async function saveConfig(
   home: string,
   settings: Omit<RedditConfig, "version" | "secretId">,
-  secrets: { bot: string; tunnel: string },
+  secrets: { bot: string; tunnel?: string },
 ): Promise<RedditConfig> {
   const previous = await loadConfig(home);
   const config = parseConfig(JSON.stringify({ ...settings, version: 1, secretId: randomUUID() }));
@@ -100,7 +102,8 @@ export async function saveConfig(
   await privateDirectory(paths.directory);
   try {
     await privateWrite(paths.bot, validateSecret(secrets.bot, "Bot token") + "\n");
-    await privateWrite(paths.tunnel, validateSecret(secrets.tunnel, "Tunnel key") + "\n");
+    if (config.tunnelId)
+      await privateWrite(paths.tunnel, validateSecret(secrets.tunnel ?? "", "Tunnel key") + "\n");
     // The config is the commit point: a crash cannot expose half-written credentials.
     await privateWrite(configPath(home), JSON.stringify(config, null, 2) + "\n");
   } catch (error) {

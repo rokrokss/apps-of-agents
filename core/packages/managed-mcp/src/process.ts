@@ -33,7 +33,7 @@ export async function withAppLock<T>(
       }
       if (alive || attempt > 0)
         throw new Error(
-          `${app} is in use. Stop its tunnel/local MCP or finish login before changing it.`,
+          `${app} is in use. Stop its tunnel, local MCP or the Claude connector, or finish login, before changing it.`,
         );
       await rm(path, { force: true });
     }

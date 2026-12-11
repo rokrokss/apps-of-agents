@@ -19,7 +19,22 @@ import {
   type RedditEventStatus,
   verifyAccess,
 } from "@apps-of-agents/reddit";
-import { executable, quoteCommand, type RuntimeStatus } from "@apps-of-agents/runtime";
+import {
+  executable,
+  quoteCommand,
+  requireConnectorIdle,
+  type RuntimeStatus,
+} from "@apps-of-agents/runtime";
+import {
+  connectorStatus,
+  decideApproval,
+  disconnect,
+  listConnections,
+  startConnector,
+  stopConnector,
+  type Connection,
+  type ConnectorStatus,
+} from "@apps-of-agents/connector";
 import {
   loadConfig,
   readSecrets,
@@ -33,6 +48,7 @@ import {
 import { telegram } from "@apps-of-agents/telegram";
 import { whatsapp } from "@apps-of-agents/whatsapp";
 import { integrations } from "../catalog.js";
+import { configureConnector, connectorApps, gatewayEntry, tailscaleUrl } from "../connector.js";
 
 export type AppId = "discord" | "telegram" | "whatsapp" | "reddit";
 // Bot-token apps have no account sign-in step.
@@ -73,8 +89,16 @@ export interface Job {
   qr?: { version: number; expiresAt: number };
   passwordRequestId?: string;
 }
+/** The Claude connector: its saved address, each app's URL, approvals and connections. */
+export interface ClaudeView extends Partial<ConnectorStatus> {
+  running: boolean;
+  configured: boolean;
+  connectionList: Connection[];
+  issue?: string;
+}
 export interface Dashboard {
   apps: AppView[];
+  claude: ClaudeView;
   tunnelClientInstalled: boolean;
   job: Job | null;
   jobs: Partial<Record<AppId, Job>>;
@@ -200,10 +224,27 @@ export function createSetupService(
     }
     return view;
   }
+  async function claudeView(): Promise<ClaudeView> {
+    try {
+      const status = await connectorStatus(home);
+      const connectionList = status.running ? await listConnections(home) : [];
+      return { ...status, connectionList };
+    } catch (error) {
+      return {
+        configured: false,
+        running: false,
+        connectionList: [],
+        issue: `Could not read the Claude connector. ${(error as Error).message}`,
+      };
+    }
+  }
   async function snapshot(): Promise<Dashboard> {
     if (!pendingSnapshot) {
       pendingSnapshot = (async () => {
-        const apps = await Promise.all(integrations.map(appView));
+        const [apps, claude] = await Promise.all([
+          Promise.all(integrations.map(appView)),
+          claudeView(),
+        ]);
         const configs = await Promise.all([
           loadDiscordConfig(home).catch(() => undefined),
           loadRedditConfig(home).catch(() => undefined),
@@ -224,6 +265,7 @@ export function createSetupService(
         ).includes(true);
         return {
           apps,
+          claude,
           tunnelClientInstalled,
           job: latest ? publicJob(latest) : null,
           jobs: Object.fromEntries([...operations].map(([id, op]) => [id, publicJob(op)])),
@@ -276,30 +318,34 @@ export function createSetupService(
           return;
         }
         op.job.status = "failed";
-        op.job.message = /Stop .*first|Stop (Discord|Reddit)/.test(message)
-          ? `${appName(app)} is running. Stop it below before changing its settings or signing in.`
-          : /is in use/.test(message)
-            ? `Another ${appName(app)} operation is running. Finish it and try again.`
-            : {
-                runtime:
-                  "Could not prepare tunnel-client. Install or update it, then try again. Use the diagnostic command for details.",
-                credentials:
-                  "Check the tunnel ID and account credentials. For a new setup, all required fields must be filled in.",
-                bot:
-                  app === "reddit"
-                    ? "Could not verify the agent bot. Check its token, both channel IDs, and that the bot can read both channels, then try again."
-                    : "Could not verify the Discord bot. Check its bot token and your internet connection, then try again.",
-                install: `Could not prepare ${appName(app)}. Install uv${app === "whatsapp" ? ", Go 1.26+ and a C compiler" : ""}, then try again. The diagnostic command can help.`,
-                save: "Could not save settings. Check access to the private data folder and try again.",
-                login:
-                  "Login did not complete. Check your internet connection and account settings, then start a new login.",
-                qr: "Login did not complete. Start a new login for a fresh QR code and approve it on your phone.",
-                password:
-                  "Telegram did not accept the login. Start a new login and check your two-step password.",
-                connect:
-                  "Settings are saved, but the tunnel could not start. Check your login, tunnel ID and runtime key, then retry.",
-                stop: "Could not stop the tunnel. Use the diagnostic command, then try again.",
-              }[op.job.stage];
+        op.job.message = /Claude connector is running/.test(message)
+          ? `The Claude connector is serving ${appName(app)}. Stop it in the Claude section before changing settings or signing in.`
+          : /claude start/.test(message)
+            ? `${appName(app)}'s tunnel goes through the Claude connector. Start the connector in the Claude section, then try again.`
+            : /Stop .*first|Stop (Discord|Reddit)/.test(message)
+              ? `${appName(app)} is running. Stop it below before changing its settings or signing in.`
+              : /is in use/.test(message)
+                ? `Another ${appName(app)} operation is running. Finish it and try again.`
+                : {
+                    runtime:
+                      "Could not prepare tunnel-client. Install or update it, then try again. Use the diagnostic command for details.",
+                    credentials:
+                      "Check the tunnel ID and account credentials. For a new setup, all required fields must be filled in.",
+                    bot:
+                      app === "reddit"
+                        ? "Could not verify the agent bot. Check its token, both channel IDs, and that the bot can read both channels, then try again."
+                        : "Could not verify the Discord bot. Check its bot token and your internet connection, then try again.",
+                    install: `Could not prepare ${appName(app)}. Install uv${app === "whatsapp" ? ", Go 1.26+ and a C compiler" : ""}, then try again. The diagnostic command can help.`,
+                    save: "Could not save settings. Check access to the private data folder and try again.",
+                    login:
+                      "Login did not complete. Check your internet connection and account settings, then start a new login.",
+                    qr: "Login did not complete. Start a new login for a fresh QR code and approve it on your phone.",
+                    password:
+                      "Telegram did not accept the login. Start a new login and check your two-step password.",
+                    connect:
+                      "Settings are saved, but the tunnel could not start. Check your login, tunnel ID and runtime key, then retry.",
+                    stop: "Could not stop the tunnel. Use the diagnostic command, then try again.",
+                  }[op.job.stage];
       })
       .finally(() => {
         clearLogin(op);
@@ -345,6 +391,8 @@ export function createSetupService(
   }
   async function pair(app: "telegram" | "whatsapp", op: Operation) {
     op.abort.signal.throwIfAborted();
+    // The connector's copy of this app holds the account session while it runs.
+    await requireConnectorIdle(home, app, appName(app));
     op.job.stage = "login";
     op.job.message = "Connecting to your account and preparing a QR code…";
     const timer = setTimeout(() => {
@@ -380,8 +428,22 @@ export function createSetupService(
     }
     return action === "stop" ? runner.stop() : runner.start();
   }
+  async function hasTunnel(app: AppId) {
+    const config =
+      app === "discord"
+        ? await loadDiscordConfig(home)
+        : app === "reddit"
+          ? await loadRedditConfig(home)
+          : await loadConfig(home, app);
+    return Boolean(config?.tunnelId);
+  }
   async function connect(app: AppId, op: Operation) {
     op.abort.signal.throwIfAborted();
+    // A Claude-only app has no tunnel to start; the connector serves it instead.
+    if (!(await hasTunnel(app))) {
+      op.job.message = `${appName(app)} is set up. Add it to Claude in the Claude section.`;
+      return;
+    }
     op.job.stage = "connect";
     op.job.message = "Starting the private tunnel…";
     const status = await control(app, "start");
@@ -418,8 +480,9 @@ export function createSetupService(
         throw new RequestError("Settings must be text of at most 4096 characters.");
     const input = body as Record<string, string>;
     if (action === "setup") {
-      if (!/^tunnel_[a-zA-Z0-9_-]+$/.test(input.tunnelId ?? ""))
-        throw new RequestError("Enter a tunnel ID beginning with tunnel_.");
+      // A blank tunnel ID keeps the saved one, or sets the app up for Claude only.
+      if (input.tunnelId && !/^tunnel_[a-zA-Z0-9_-]+$/.test(input.tunnelId))
+        throw new RequestError("Enter a tunnel ID beginning with tunnel_, or leave it blank.");
       if (
         input.guilds &&
         input.guilds !== "all" &&
@@ -556,6 +619,61 @@ export function createSetupService(
       throw new RequestError("This QR code expired. Waiting for a fresh code.", 410);
     return { image: op.image };
   }
+  let claudeBusy = false;
+  // Claude connector actions finish within a request; one runs at a time.
+  async function claude(action: string, body: Record<string, unknown>) {
+    const fields: Record<string, string[]> = {
+      setup: ["publicUrl", "apps", "port"],
+      tailscale: [],
+      start: [],
+      stop: [],
+      approve: ["id"],
+      deny: ["id"],
+      disconnect: ["id"],
+    };
+    if (!fields[action]) throw new RequestError("Unknown operation.", 404);
+    if (Object.keys(body).some((key) => !fields[action]!.includes(key)))
+      throw new RequestError("Unknown setting.");
+    if (closed) throw new RequestError("The setup center is closing.", 503);
+    if (claudeBusy)
+      throw new RequestError("Another Claude connector change is running. Try again.", 409);
+    claudeBusy = true;
+    try {
+      if (action === "setup") {
+        const { publicUrl, apps, port } = body;
+        if (typeof publicUrl !== "string" || !publicUrl.trim() || publicUrl.length > 512)
+          throw new RequestError("Enter the public https:// address.");
+        if (
+          !Array.isArray(apps) ||
+          !apps.length ||
+          apps.some((app) => !connectorApps.some((known) => known.id === app))
+        )
+          throw new RequestError("Choose at least one app for Claude.");
+        if (port !== undefined && (typeof port !== "string" || !/^\d{4,5}$/.test(port)))
+          throw new RequestError("The connector port must be between 1024 and 65535.");
+        return await configureConnector(home, {
+          publicUrl: publicUrl.trim(),
+          apps: apps as string[],
+          port: port === undefined ? undefined : Number(port),
+        });
+      }
+      if (action === "tailscale") return { publicUrl: await tailscaleUrl() };
+      if (action === "start") return await startConnector(home, gatewayEntry());
+      if (action === "stop") return await stopConnector(home);
+      if (typeof body.id !== "string" || !/^[a-zA-Z0-9]{1,64}$/.test(body.id))
+        throw new RequestError("Unknown request.");
+      if (action === "disconnect") return await disconnect(home, body.id);
+      return await decideApproval(home, body.id, action as "approve" | "deny");
+    } catch (error) {
+      if (error instanceof RequestError) throw error;
+      throw new RequestError(
+        (error as Error).message || "The Claude connector did not respond.",
+        409,
+      );
+    } finally {
+      claudeBusy = false;
+    }
+  }
   async function close() {
     closed = true;
     for (const op of operations.values())
@@ -569,6 +687,7 @@ export function createSetupService(
     snapshot,
     mutate: (action: string, body: Record<string, unknown>) => mutateFor("discord", action, body),
     mutateFor,
+    claude,
     password,
     cancel,
     qr,

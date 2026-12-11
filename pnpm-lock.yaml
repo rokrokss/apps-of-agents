@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@apps-of-agents/connector':
+        specifier: workspace:*
+        version: link:core/packages/connector
       '@apps-of-agents/discord':
         specifier: workspace:*
         version: link:discord
@@ -26,6 +29,9 @@ importers:
       '@apps-of-agents/whatsapp':
         specifier: workspace:*
         version: link:whatsapp
+      '@clack/prompts':
+        specifier: 1.8.1
+        version: 1.8.1
       commander:
         specifier: 15.0.0
         version: 15.0.0
@@ -51,6 +57,18 @@ importers:
       typescript:
         specifier: 6.0.3
         version: 6.0.3
+
+  core/packages/connector:
+    dependencies:
+      '@apps-of-agents/managed-mcp':
+        specifier: workspace:*
+        version: link:../managed-mcp
+      '@apps-of-agents/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+      '@modelcontextprotocol/sdk':
+        specifier: 1.32.1
+        version: 1.32.1(zod@4.6.5)
 
   core/packages/managed-mcp:
     dependencies:

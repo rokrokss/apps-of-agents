@@ -20,7 +20,7 @@ createInterface({ input: process.stdin })
       send(request.id, {
         protocolVersion: request.params.protocolVersion,
         serverInfo: { name: settings.name, version: "1" },
-        capabilities: { tools: {} },
+        capabilities: settings.capabilities ?? { tools: {} },
       });
     else if (request.method === "tools/list") send(request.id, { tools: [tool] });
     else if (request.method === "tools/call")

@@ -40,6 +40,13 @@ After `status` reports `ready: true`, add the tunnel in ChatGPT Plugins → Add 
 Tunnel, with **No authentication**. Ask for your Telegram chat list to verify a real tool call. The
 tunnel authenticates access; everyone allowed to use it shares this Telegram account.
 
+### Use from Claude
+
+To use Telegram from Claude or Claude Duet, add it to the
+[Claude connector](../core/docs/claude-connector.md). Leave the tunnel ID blank in setup to use
+Telegram only from Claude, or keep the tunnel to use both. While the connector serves Telegram it
+holds the session, so stop the connector before `setup` or `login`.
+
 ### Non-interactive provisioning
 
 ```sh

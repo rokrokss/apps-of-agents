@@ -56,9 +56,11 @@ async function doctor(home: string, live: boolean) {
   const config = await loadConfig(home).catch(() => undefined);
   let status: RuntimeStatus | undefined;
   if (config) {
-    await check("tunnel-client", async () =>
-      runCommand(config.tunnelClient, ["--version"], tunnelEnvironment(home), 5_000),
-    );
+    const binary = config.tunnelClient;
+    if (binary)
+      await check("tunnel-client", async () =>
+        runCommand(binary, ["--version"], tunnelEnvironment(home), 5_000),
+      );
     await check("tunnel status", async () => {
       status = await (await runtime(home, config)).status();
       return `${status.state}; process=${status.processRunning}, healthy=${status.healthy}, ready=${status.ready}`;
@@ -68,10 +70,11 @@ async function doctor(home: string, live: boolean) {
         const identity = await verifyAccess((await readSecrets(home, config)).bot, config);
         return `Bot ${identity.username} (${identity.id}) reads both channels. The bridge's Agent bot user ID must be ${identity.id}.`;
       });
-      await check("native tunnel configuration", async () => {
-        await (await runtime(home, config)).doctor();
-        return "Native tunnel-client doctor passed.";
-      });
+      if (config.tunnelId)
+        await check("native tunnel configuration", async () => {
+          await (await runtime(home, config)).doctor();
+          return "Native tunnel-client doctor passed.";
+        });
     }
   }
   return { ok: checks.every((check) => check.ok), checks, status, liveChecks: live };
@@ -80,11 +83,11 @@ async function doctor(home: string, live: boolean) {
 export function registerReddit(program: Command, home: () => string): void {
   const reddit = program
     .command("reddit")
-    .description("Reddit through the Devvit bridge and a private OpenAI tunnel");
+    .description("Reddit through the Devvit bridge, for OpenAI dots and Claude");
   reddit
     .command("setup")
     .description(commandHelp.setup)
-    .option("--tunnel-id <id>", "Existing OpenAI tunnel ID")
+    .option("--tunnel-id <id>", "Existing OpenAI tunnel ID (omit to use Reddit from Claude only)")
     .option("--tunnel-key-file <path>", "Read the tunnel runtime key from a file")
     .option("--tunnel-client <path>", "Official tunnel-client executable")
     .option("--bot-token-file <path>", "Read the agent Discord bot token from a file")

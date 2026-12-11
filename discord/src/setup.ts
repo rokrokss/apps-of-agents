@@ -27,9 +27,13 @@ export async function setup(home: string, options: SetupOptions) {
   const saved = previous ? await readSecrets(home, previous).catch(() => undefined) : undefined;
   let tunnelId = options.tunnelId || previous?.tunnelId;
   if (!tunnelId && interactive)
-    tunnelId = answer<string>(
-      await prompts.text({ message: "OpenAI tunnel ID", placeholder: "tunnel_…" }),
-    );
+    tunnelId =
+      answer<string>(
+        await prompts.text({
+          message: "OpenAI tunnel ID (leave blank to use Discord from Claude only)",
+          placeholder: "tunnel_…",
+        }),
+      )?.trim() || undefined;
   async function credential(
     file: string | undefined,
     existing: string | undefined,
@@ -42,12 +46,14 @@ export async function setup(home: string, options: SetupOptions) {
       throw new Error(`Provide ${flag} FILE, or run setup in an interactive terminal.`);
     return validateSecret(answer<string>(await prompts.password({ message: label })), label);
   }
-  const tunnelKey = await credential(
-    options.tunnelKeyFile,
-    saved?.tunnel,
-    "OpenAI tunnel runtime key",
-    "--tunnel-key-file",
-  );
+  const tunnelKey = tunnelId
+    ? await credential(
+        options.tunnelKeyFile,
+        saved?.tunnel,
+        "OpenAI tunnel runtime key",
+        "--tunnel-key-file",
+      )
+    : undefined;
   const botToken = await credential(
     options.botTokenFile,
     saved?.bot,

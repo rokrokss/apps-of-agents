@@ -6,11 +6,12 @@ import { registerReddit } from "@apps-of-agents/reddit";
 import { registerTelegram } from "@apps-of-agents/telegram";
 import { registerWhatsApp } from "@apps-of-agents/whatsapp";
 import { integrations } from "./catalog.js";
+import { registerClaude } from "./connector.js";
 import { openBrowser, startWebUi } from "./ui/server.js";
 
 const program = new Command()
   .name("apps-of-agents")
-  .description("Self-hosted MCP integrations for OpenAI dots")
+  .description("Self-hosted MCP integrations for OpenAI dots and Claude")
   .version("0.1.0")
   .option("--home <path>", "Override the private data directory (or APPS_OF_AGENTS_HOME)")
   .showHelpAfterError();
@@ -32,6 +33,7 @@ registerDiscord(program, () => dataHome(program.opts<{ home?: string }>().home))
 registerTelegram(program, () => dataHome(program.opts<{ home?: string }>().home));
 registerWhatsApp(program, () => dataHome(program.opts<{ home?: string }>().home));
 registerReddit(program, () => dataHome(program.opts<{ home?: string }>().home));
+registerClaude(program, () => dataHome(program.opts<{ home?: string }>().home));
 program
   .command("ui")
   .description("Open the local setup center (guided setup, QR sign-in, and tunnel controls)")

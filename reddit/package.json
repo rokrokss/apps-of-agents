@@ -2,7 +2,7 @@
   "name": "@apps-of-agents/reddit",
   "version": "0.1.0",
   "private": true,
-  "description": "Reddit through the Devvit bridge over OpenAI Secure MCP Tunnel",
+  "description": "Reddit through the Devvit bridge, over OpenAI Secure MCP Tunnel or Claude",
   "type": "module",
   "exports": {
     ".": "./dist/index.js"

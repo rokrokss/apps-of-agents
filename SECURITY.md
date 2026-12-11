@@ -9,12 +9,13 @@ This also applies to Telegram sessions, WhatsApp linked-device databases, and me
 
 - All 99 tools are exposed, including writes and administration. The bot's permissions and role
   hierarchy remain authoritative.
-- Tunnel users share the configured bot identity. There is no per-user Discord OAuth or workspace
-  tenant isolation.
+- Tunnel users and approved Claude connections share the configured bot identity. There is no
+  per-user Discord OAuth or workspace tenant isolation.
 - Keys are owner-only files, not encrypted keychain entries. The same OS user and administrators can
   read them. Normal command output omits their values.
 - The official tunnel client connects outbound. Do not publish its admin UI or enable raw HTTP
-  logging with real credentials.
+  logging with real credentials. The Claude connector is the only listener meant to be published;
+  see [below](#claude-connector).
 - `logs` redacts currently saved key values. Review operational data before sharing logs, and never
   share old rotated credentials either.
 - Stopping the process or deleting source does not revoke credentials. Revoke tokens and keys at
@@ -41,6 +42,35 @@ payloads travel through a private child pipe and are kept only in memory. The AP
 only for the current authenticated login job and version; expiry, cancellation, or completion
 invalidates it. Setup and login share the CLI's per-app session lock. Closing the UI server cancels
 pending logins and terminates their child processes, while established MCP tunnels keep running.
+
+## Claude connector
+
+Using apps from Claude publishes the connector through a public HTTPS address the owner sets up
+(Tailscale Funnel or a reverse proxy); apps of agents never turns Funnel on. The public listener
+binds to IPv4 loopback and serves only OAuth metadata, the sign-in page, token and revocation
+endpoints, and `/<app>/mcp`. Approvals, status and connection management are on a second loopback
+listener authorized by a random per-process token in the owner-only `connector/process.json`; they
+are never reachable through the public address. The setup center reaches them from this computer
+only.
+
+- Only Claude's client is accepted: its client ID metadata document
+  (`https://claude.ai/oauth/mcp-oauth-client-metadata`), fetched without following redirects, and a
+  redirect URI on `https://claude.ai`. There is no dynamic client registration.
+- Every sign-in waits for the owner to approve its code in the setup center or CLI. The consent page
+  only shows the code; finishing a sign-in also requires the browser's same-origin form post and a
+  `__Host-` cookie bound to that sign-in. Approvals expire after 10 minutes, with at most 20
+  waiting.
+- Authorization codes need PKCE S256 and last 2 minutes. Access tokens last 30 minutes and are bound
+  to one app's URL. Refresh tokens rotate, and reusing one revokes the whole connection. Connections
+  expire after 30 days. Tokens are stored only as SHA-256 digests in `connector/state.json` (0600).
+- There is one scope: an approved connection can call every tool of that app, like a tunnel.
+  Disconnect it with `claude disconnect` or in the setup center.
+- Approve only a code you just saw in your own Claude window. Anyone who learns the public address
+  can start a sign-in, but cannot finish it without your approval.
+
+The connector runs each served app's MCP process; an app's tunnel then relays to it over the
+internal listener with the same per-process token. Stopping the connector ends Claude's access until
+it starts again; revoke connections you no longer want.
 
 ## Personal messaging integrations
 

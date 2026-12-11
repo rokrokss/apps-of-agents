@@ -1,17 +1,19 @@
 import { randomUUID } from "node:crypto";
-import { join, isAbsolute } from "node:path";
+import { join } from "node:path";
 import { rm } from "node:fs/promises";
 import {
   privateDirectory,
   privateWrite,
   readOptional,
   validateSecret,
+  validTunnel,
 } from "@apps-of-agents/runtime";
 
 export interface ManagedConfig {
   version: 1;
-  tunnelId: string;
-  tunnelClient: string;
+  /** The OpenAI tunnel and its client; both are absent when the app is used from Claude only. */
+  tunnelId?: string;
+  tunnelClient?: string;
   secretId: string;
   settings: Record<string, string>;
 }
@@ -32,9 +34,7 @@ export async function loadConfig(home: string, app: string): Promise<ManagedConf
     const c = JSON.parse(raw) as ManagedConfig;
     if (
       c.version !== 1 ||
-      !/^tunnel_[a-zA-Z0-9_-]+$/.test(c.tunnelId) ||
-      typeof c.tunnelClient !== "string" ||
-      !isAbsolute(c.tunnelClient) ||
+      !validTunnel(c) ||
       typeof c.secretId !== "string" ||
       !/^[0-9a-f-]{36}$/.test(c.secretId) ||
       !c.settings ||
@@ -70,7 +70,7 @@ export async function readSecrets(
     if (typeof value !== "string") throw new Error("Invalid credentials file.");
     result[key] = validateSecret(value, key);
   }
-  if (!result.tunnel) throw new Error("Missing tunnel key.");
+  if (c.tunnelId && !result.tunnel) throw new Error("Missing tunnel key.");
   return result;
 }
 
@@ -84,16 +84,15 @@ export async function saveConfig(
   const secrets = Object.fromEntries(
     Object.entries(credentials).map(([key, value]) => [key, validateSecret(value, key)]),
   );
-  if (!secrets.tunnel) throw new Error("Missing tunnel key.");
-  if (!/^tunnel_[a-zA-Z0-9_-]+$/.test(settings.tunnelId) || !isAbsolute(settings.tunnelClient))
-    throw new Error("Invalid tunnel settings.");
+  if (!validTunnel(settings)) throw new Error("Invalid tunnel settings.");
+  if (settings.tunnelId && !secrets.tunnel) throw new Error("Missing tunnel key.");
   const c: ManagedConfig = { ...settings, version: 1, secretId: randomUUID() };
   const dir = secretDirectory(home, app, c);
   for (const path of [home, appDirectory(home, app), join(appDirectory(home, app), "secrets"), dir])
     await privateDirectory(path);
   try {
     await privateWrite(join(dir, "credentials.json"), JSON.stringify(secrets) + "\n");
-    await privateWrite(join(dir, "tunnel-key"), secrets.tunnel + "\n");
+    if (secrets.tunnel) await privateWrite(join(dir, "tunnel-key"), secrets.tunnel + "\n");
     await privateWrite(
       join(appDirectory(home, app), "config.json"),
       JSON.stringify(c, null, 2) + "\n",

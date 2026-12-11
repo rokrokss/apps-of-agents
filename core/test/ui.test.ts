@@ -551,3 +551,46 @@ test("the setup center's event prompts match the Reddit guide", async () => {
   assert.equal(prompts.length, 1);
   for (const prompt of prompts) assert.ok(guide.includes(prompt), prompt);
 });
+
+test("a Claude-only app skips the tunnel, and the Claude section saves the connector", async (t) => {
+  const ui = await webFixture(t);
+  assert.equal(
+    (await ui.api("/api/discord/setup", { ...input, tunnelId: "", tunnelKey: "" })).status,
+    202,
+  );
+  let state = await ui.finished();
+  assert.equal(state.job.status, "succeeded");
+  assert.match(state.job.message, /Add it to Claude/);
+  assert.equal(state.apps[0].configured, true);
+  assert.equal(state.apps[0].tunnelId, undefined);
+  assert.equal(state.apps[0].processRunning, false);
+  assert.deepEqual(
+    { configured: state.claude.configured, running: state.claude.running },
+    { configured: false, running: false },
+  );
+  assert.equal((await ui.api("/api/discord/setup", { ...input, tunnelId: "nope" })).status, 400);
+
+  const claude = (body: unknown, action = "setup") => ui.api(`/api/claude/${action}`, body);
+  const publicUrl = "https://connector.example.test";
+  assert.equal((await claude({ publicUrl, apps: ["discord"], extra: "x" })).status, 400);
+  assert.equal((await claude({ publicUrl, apps: [] })).status, 400);
+  assert.equal((await claude({ publicUrl, apps: ["slack"] })).status, 400);
+  assert.equal((await claude({ publicUrl, apps: ["telegram"] })).status, 409, "not set up");
+  assert.match(
+    (await claude({ publicUrl: "http://insecure.test", apps: ["discord"] })).body.error,
+    /https/,
+  );
+  const saved = await claude({ publicUrl, apps: ["discord"], port: "47999" });
+  assert.equal(saved.status, 200);
+  assert.deepEqual(saved.body.urls, [{ app: "discord", url: `${publicUrl}/discord/mcp` }]);
+  state = (await ui.api()).body;
+  assert.equal(state.claude.configured, true);
+  assert.equal(state.claude.port, 47999);
+  assert.deepEqual(
+    state.claude.apps.map((app: { url: string }) => app.url),
+    [`${publicUrl}/discord/mcp`],
+  );
+  assert.equal((await claude({ id: "../x" }, "approve")).status, 400);
+  assert.match((await claude({ id: "abc" }, "approve")).body.error, /not running/);
+  assert.equal((await ui.api("/api/claude/unknown", {})).status, 404);
+});

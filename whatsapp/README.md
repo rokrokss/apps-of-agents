@@ -34,6 +34,13 @@ After `status` reports `ready: true`, add the tunnel in ChatGPT Plugins → Add 
 Tunnel, with **No authentication**. Ask for recent WhatsApp chats to verify a real tool call.
 Everyone permitted to use the tunnel shares the linked WhatsApp identity.
 
+### Use from Claude
+
+To use WhatsApp from Claude or Claude Duet, add it to the
+[Claude connector](../core/docs/claude-connector.md). Leave the tunnel ID blank in setup to use
+WhatsApp only from Claude, or keep the tunnel to use both. While the connector serves WhatsApp it
+runs the bridge, so stop the connector before `setup` or `login`.
+
 ### Non-interactive provisioning
 
 ```sh

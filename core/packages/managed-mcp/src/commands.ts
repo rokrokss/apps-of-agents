@@ -74,11 +74,11 @@ export function registerManaged(
 ): void {
   const command = program
     .command(app.id)
-    .description(`${app.name} MCP through a private OpenAI tunnel`);
+    .description(`${app.name} MCP for OpenAI dots (private tunnel) and Claude (connector)`);
   const setup = command
     .command("setup")
     .description(commandHelp.setup)
-    .option("--tunnel-id <id>", "Existing OpenAI tunnel ID")
+    .option("--tunnel-id <id>", "Existing OpenAI tunnel ID (omit to use it from Claude only)")
     .option("--tunnel-key-file <path>", "Read the tunnel runtime key from a file")
     .option("--tunnel-client <path>", "Official tunnel-client executable")
     .option("--skip-install", "Save settings without installing dependencies/building local code")
@@ -194,20 +194,24 @@ export function registerManaged(
         await app.preflight(directory);
         return "Private configuration and local session files exist; live authentication is not checked.";
       });
-      await check("tunnel-client", async () => {
-        const c = await requireConfig(directory, app.id);
-        return runCommand(c.tunnelClient, ["--version"], tunnelEnvironment(directory), 5000);
-      });
+      const tunnel = await loadConfig(directory, app.id).catch(() => undefined);
+      if (tunnel?.tunnelClient) {
+        const binary = tunnel.tunnelClient;
+        await check("tunnel-client", async () =>
+          runCommand(binary, ["--version"], tunnelEnvironment(directory), 5000),
+        );
+      }
       await check("tunnel status", async () => {
         const s = await (await managedRuntime(directory, app)).status();
         return `${s.state}; process=${s.processRunning}, healthy=${s.healthy}, ready=${s.ready}`;
       });
       if (options.live) {
         if (app.liveCheck) await check("account", () => app.liveCheck!(directory));
-        await check("native tunnel diagnostics", async () => {
-          await (await managedRuntime(directory, app)).doctor();
-          return "Native tunnel diagnostics passed.";
-        });
+        if (tunnel?.tunnelId)
+          await check("native tunnel diagnostics", async () => {
+            await (await managedRuntime(directory, app)).doctor();
+            return "Native tunnel diagnostics passed.";
+          });
       }
       const result = { ok: checks.every((c) => c.ok), checks, liveChecks: Boolean(options.live) };
       if (options.json) print(result, true);
