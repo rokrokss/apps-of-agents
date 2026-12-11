@@ -4,7 +4,7 @@ import { promisify } from "node:util";
 import { join } from "node:path";
 import { access, readdir, readFile } from "node:fs/promises";
 import { constants } from "node:fs";
-import { executable, privateDirectory, privateWrite, readOptional } from "@apps-of-dots/runtime";
+import { executable, privateDirectory, privateWrite, readOptional } from "@apps-of-agents/runtime";
 import { appDirectory, childEnvironment } from "./config.js";
 
 const exec = promisify(execFile);
@@ -70,7 +70,7 @@ export async function requireInstallation(home: string, spec: SourceSpec): Promi
     if (spec.bridge) await access(paths.bridge, constants.X_OK);
   } catch {
     throw new Error(
-      `Local ${spec.app} runtime is not installed or its source changed. Run apps-of-dots ${spec.app} install.`,
+      `Local ${spec.app} runtime is not installed or its source changed. Run apps-of-agents ${spec.app} install.`,
     );
   }
 }

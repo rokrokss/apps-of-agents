@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "node:net";
 import { stat } from "node:fs/promises";
-import { privateDirectory, privateWrite } from "@apps-of-dots/runtime";
+import { privateDirectory, privateWrite } from "@apps-of-agents/runtime";
 import {
   appDirectory,
   childEnvironment,
@@ -16,7 +16,7 @@ import {
   type SourceSpec,
   loginProcess,
   type WebLoginOptions,
-} from "@apps-of-dots/managed-mcp";
+} from "@apps-of-agents/managed-mcp";
 
 export const SOURCE: SourceSpec = {
   app: "whatsapp",
@@ -49,7 +49,7 @@ export async function whatsappEnvironment(home: string): Promise<Record<string, 
     WHATSAPP_DB_PATH: join(stateDirectory(home), "store", "messages.db"),
     WHATSMEOW_DB_PATH: join(stateDirectory(home), "store", "whatsapp.db"),
     WEBHOOK_ENABLED: "false",
-    WHATSAPP_DEVICE_NAME: "apps-of-dots WhatsApp",
+    WHATSAPP_DEVICE_NAME: "apps-of-agents WhatsApp",
     WHATSAPP_MEDIA_ROOTS: join(appDirectory(home, "whatsapp"), "files"),
   };
 }
@@ -60,7 +60,7 @@ export async function preflight(home: string): Promise<void> {
       throw new Error();
     if (!(await stat(join(stateDirectory(home), "paired.json"))).isFile()) throw new Error();
   } catch {
-    throw new Error("WhatsApp is not paired. Run apps-of-dots whatsapp login.");
+    throw new Error("WhatsApp is not paired. Run apps-of-agents whatsapp login.");
   }
 }
 export async function bridgeHealth(env: Record<string, string>): Promise<boolean> {
@@ -112,7 +112,7 @@ async function serve(home: string, pairing: boolean): Promise<number> {
         JSON.stringify({ paired: true }) + "\n",
       );
       console.log(
-        "WhatsApp linked. Run apps-of-dots whatsapp start. History continues syncing in the background.",
+        "WhatsApp linked. Run apps-of-agents whatsapp start. History continues syncing in the background.",
       );
       return 0;
     }

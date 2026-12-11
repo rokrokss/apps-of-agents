@@ -56,7 +56,10 @@ for (const app of ["discord", "telegram", "whatsapp"] as const) {
         });
       for (const action of ["start", "restart"]) {
         const human = await command(action);
-        assert.match(human.stdout, new RegExp(`Still starting\\. Run apps-of-dots ${app} status`));
+        assert.match(
+          human.stdout,
+          new RegExp(`Still starting\\. Run apps-of-agents ${app} status`),
+        );
         const machine = await command(action, "--json");
         const result = JSON.parse(machine.stdout);
         assert.equal(result.ready, false);

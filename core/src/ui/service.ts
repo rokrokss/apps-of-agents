@@ -8,7 +8,7 @@ import {
   readDiscordSecrets,
   verifyBot,
   type SetupStage,
-} from "@apps-of-dots/discord";
+} from "@apps-of-agents/discord";
 import {
   configureReddit,
   controlReddit,
@@ -18,8 +18,8 @@ import {
   redditRuntime,
   type RedditEventStatus,
   verifyAccess,
-} from "@apps-of-dots/reddit";
-import { executable, quoteCommand, type RuntimeStatus } from "@apps-of-dots/runtime";
+} from "@apps-of-agents/reddit";
+import { executable, quoteCommand, type RuntimeStatus } from "@apps-of-agents/runtime";
 import {
   loadConfig,
   readSecrets,
@@ -29,9 +29,9 @@ import {
   withAppLock,
   type ManagedIntegration,
   type LoginEvent,
-} from "@apps-of-dots/managed-mcp";
-import { telegram } from "@apps-of-dots/telegram";
-import { whatsapp } from "@apps-of-dots/whatsapp";
+} from "@apps-of-agents/managed-mcp";
+import { telegram } from "@apps-of-agents/telegram";
+import { whatsapp } from "@apps-of-agents/whatsapp";
 import { integrations } from "../catalog.js";
 
 export type AppId = "discord" | "telegram" | "whatsapp" | "reddit";
@@ -116,7 +116,7 @@ export function createSetupService(
   let pendingSnapshot: Promise<Dashboard> | undefined;
   let closed = false;
   const cli = (app: string, action: string) =>
-    `pnpm apps-of-dots --home ${quoteCommand([home])} ${app} ${action}`;
+    `pnpm apps-of-agents --home ${quoteCommand([home])} ${app} ${action}`;
   const appName = (id: AppId) =>
     id === "discord" ? "Discord" : id === "reddit" ? "Reddit" : managed[id].name;
   const publicJob = (op: Operation): Job => ({

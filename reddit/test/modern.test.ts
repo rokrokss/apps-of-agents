@@ -57,7 +57,7 @@ test("stdio serves the legacy handshake and MCP 2026-07-28 with events side by s
     },
     false,
   );
-  assert.equal(init.result.serverInfo.name, "apps-of-dots-reddit");
+  assert.equal(init.result.serverInfo.name, "apps-of-agents-reddit");
   input.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
   const legacyTools = await call("tools/list", {}, false);
   assert.equal(legacyTools.result.tools.length, TOOL_COUNT);
@@ -70,7 +70,7 @@ test("stdio serves the legacy handshake and MCP 2026-07-28 with events side by s
   assert.equal(discover.result.resultType, "complete");
   assert.equal(
     discover.result._meta["io.modelcontextprotocol/serverInfo"].name,
-    "apps-of-dots-reddit",
+    "apps-of-agents-reddit",
   );
 
   const tools = await call("tools/list", {});

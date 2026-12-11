@@ -19,10 +19,10 @@ Create a separate WhatsApp tunnel in
 ChatGPT workspace. Use its runtime key with tunnel Read/Use access. Build this repository, then run:
 
 ```sh
-pnpm apps-of-dots whatsapp setup
-pnpm apps-of-dots whatsapp login
-pnpm apps-of-dots whatsapp start
-pnpm apps-of-dots whatsapp status
+pnpm apps-of-agents whatsapp setup
+pnpm apps-of-agents whatsapp login
+pnpm apps-of-agents whatsapp start
+pnpm apps-of-agents whatsapp status
 ```
 
 `setup` saves the tunnel ID/key, installs locked Python dependencies for the local source, and
@@ -37,7 +37,7 @@ Everyone permitted to use the tunnel shares the linked WhatsApp identity.
 ### Non-interactive provisioning
 
 ```sh
-pnpm apps-of-dots whatsapp setup \
+pnpm apps-of-agents whatsapp setup \
   --tunnel-id tunnel_YOUR_WHATSAPP_ID \
   --tunnel-key-file /private/path/tunnel-key \
   --bridge-port 8766 \
@@ -52,13 +52,13 @@ paired device and message database. New key files rotate credentials without del
 ## Lifecycle
 
 ```sh
-pnpm apps-of-dots whatsapp tools --json
-pnpm apps-of-dots whatsapp doctor
-pnpm apps-of-dots whatsapp start
-pnpm apps-of-dots whatsapp doctor --live # Requires the running bridge
-pnpm apps-of-dots whatsapp logs --follow
-pnpm apps-of-dots whatsapp restart
-pnpm apps-of-dots whatsapp stop
+pnpm apps-of-agents whatsapp tools --json
+pnpm apps-of-agents whatsapp doctor
+pnpm apps-of-agents whatsapp start
+pnpm apps-of-agents whatsapp doctor --live # Requires the running bridge
+pnpm apps-of-agents whatsapp logs --follow
+pnpm apps-of-agents whatsapp restart
+pnpm apps-of-agents whatsapp stop
 ```
 
 One Node supervisor runs the Go bridge and Python MCP. It first waits for the authenticated loopback
@@ -80,7 +80,7 @@ can use the same server over stdio:
   "mcpServers": {
     "whatsapp": {
       "command": "node",
-      "args": ["/absolute/apps-of-dots/dist/cli.js", "whatsapp", "mcp"]
+      "args": ["/absolute/apps-of-agents/dist/cli.js", "whatsapp", "mcp"]
     }
   }
 }
@@ -91,7 +91,7 @@ run `start` again after reboot.
 
 ## Storage and capabilities
 
-Under the common private data home (`--home` or `APPS_OF_DOTS_HOME`):
+Under the common private data home (`--home` or `APPS_OF_AGENTS_HOME`):
 
 - `whatsapp/config.json`: tunnel configuration and bridge port.
 - `whatsapp/secrets/<generation>/`: tunnel key and generated bridge bearer token.

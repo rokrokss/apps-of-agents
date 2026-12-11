@@ -1,5 +1,5 @@
 {
-  "name": "@apps-of-dots/whatsapp",
+  "name": "@apps-of-agents/whatsapp",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -11,8 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@apps-of-dots/managed-mcp": "workspace:*",
-    "@apps-of-dots/runtime": "workspace:*",
+    "@apps-of-agents/managed-mcp": "workspace:*",
+    "@apps-of-agents/runtime": "workspace:*",
     "commander": "15.0.0"
   }
 }

@@ -1,6 +1,6 @@
 # Reddit bridge protocol (v1)
 
-This is the contract between an agent (a dot, later through the apps-of-dots Reddit MCP) and the
+This is the contract between an agent (a dot, later through the apps-of-agents Reddit MCP) and the
 bridge, a Devvit app installed in one subreddit the user moderates. Discord carries every message;
 nothing calls into Reddit from outside, because Devvit External Endpoints are not available to this
 project.
@@ -15,7 +15,7 @@ is installed.
 
 | Actor         | Identity                                                 | Needs                                                                              |
 | ------------- | -------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Agent         | The apps-of-dots Discord bot                             | Outbox: View Channel, Read Message History, Send Messages. Inbox: the first two.   |
+| Agent         | The apps-of-agents Discord bot                           | Outbox: View Channel, Read Message History, Send Messages. Inbox: the first two.   |
 | Bridge        | A separate Discord bot whose token is stored in Devvit   | Outbox: View Channel, Read Message History, Send Messages. Message Content intent. |
 | Inbox webhook | A Discord webhook on the inbox channel, stored in Devvit | Nothing else; it can edit and delete only its own messages                         |
 | Moderator     | A human moderator of the subreddit                       | Approves drafts in Reddit's moderator menu                                         |

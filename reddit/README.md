@@ -6,18 +6,18 @@ install in the subreddit does the Reddit side, and the two sides talk through tw
 channels.
 
 ```text
-dot → tunnel → apps-of-dots reddit MCP → #reddit-outbox → Devvit bridge (polls every minute) → Reddit
-dot ← tunnel ← apps-of-dots reddit MCP ← #reddit-inbox  ← Devvit bridge (webhook)            ← Reddit
+dot → tunnel → apps-of-agents reddit MCP → #reddit-outbox → Devvit bridge (polls every minute) → Reddit
+dot ← tunnel ← apps-of-agents reddit MCP ← #reddit-inbox  ← Devvit bridge (webhook)            ← Reddit
 ```
 
 - [`devvit/`](devvit/) is the bridge, a Devvit app that runs on Reddit's servers.
 - [`PROTOCOL.md`](PROTOCOL.md) is the message format both sides share.
-- This package is the MCP server and its `apps-of-dots reddit` commands.
+- This package is the MCP server and its `apps-of-agents reddit` commands.
 
 Posts and replies are made by the bridge's **app account**, labeled as an app by Reddit, and only in
 the subreddit where it is installed. By default a moderator approves each one in Reddit; see the
 bridge's [approval modes](devvit/README.md#approval). The
-[setup center](../README.md#local-setup-center) (`pnpm apps-of-dots ui`) walks through the same
+[setup center](../README.md#local-setup-center) (`pnpm apps-of-agents ui`) walks through the same
 steps as the CLI below.
 
 ## Tools
@@ -71,7 +71,7 @@ finishes a draft instead of checking `reddit_get_draft`.
    then run setup; keys are collected through hidden prompts:
 
    ```sh
-   pnpm apps-of-dots reddit setup --outbox-channel <id> --inbox-channel <id> --bridge-bot <id>
+   pnpm apps-of-agents reddit setup --outbox-channel <id> --inbox-channel <id> --bridge-bot <id>
    ```
 
    Setup checks that the bot token works and that the bot can read both channels, then prints the
@@ -79,7 +79,7 @@ finishes a draft instead of checking `reddit_get_draft`.
 
 5. **Point the bridge at the agent.** In the bridge's install settings in Reddit, set **Agent bot
    user ID** to that ID. The bridge ignores requests from anyone else.
-6. **Start** with `pnpm apps-of-dots reddit start`, wait for `status` to report readiness, and add
+6. **Start** with `pnpm apps-of-agents reddit start`, wait for `status` to report readiness, and add
    the tunnel in ChatGPT Plugins with **No authentication**. Ask your dot to list recent subreddit
    activity to verify the first real tool call.
 7. **Subscribe a dot to the event** (optional). Paste this prompt into a dot that can use MCP Events

@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { stat } from "node:fs/promises";
-import { privateDirectory, runCommand } from "@apps-of-dots/runtime";
+import { privateDirectory, runCommand } from "@apps-of-agents/runtime";
 import {
   appDirectory,
   childEnvironment,
@@ -14,7 +14,7 @@ import {
   type SourceSpec,
   loginProcess,
   type WebLoginOptions,
-} from "@apps-of-dots/managed-mcp";
+} from "@apps-of-agents/managed-mcp";
 
 export const SOURCE: SourceSpec = {
   app: "telegram",
@@ -48,7 +48,7 @@ export async function telegramEnvironment(home: string): Promise<Record<string, 
     TELEGRAM_ALLOWED_ROOTS: join(directory, "files"),
     TELEGRAM_SERVER_ROOTS_ONLY: "1",
     TELEGRAM_ALIASES_FILE: join(directory, "aliases.json"),
-    TELEGRAM_DEVICE_MODEL: "apps-of-dots Telegram",
+    TELEGRAM_DEVICE_MODEL: "apps-of-agents Telegram",
     TELEGRAM_LOG_FILE: join(directory, "mcp-errors.log"),
   };
 }
@@ -65,7 +65,7 @@ export async function preflight(home: string): Promise<void> {
   try {
     if (!(await stat(sessionPath(home) + ".session")).isFile()) throw new Error();
   } catch {
-    throw new Error("Telegram session is missing. Run apps-of-dots telegram login.");
+    throw new Error("Telegram session is missing. Run apps-of-agents telegram login.");
   }
 }
 export async function login(home: string): Promise<void> {
@@ -79,8 +79,8 @@ export async function login(home: string): Promise<void> {
       interactive: true,
     });
     if ((await child.done) !== 0)
-      throw new Error("Telegram login did not complete. Retry apps-of-dots telegram login.");
-    console.log("Telegram session saved. Run apps-of-dots telegram start.");
+      throw new Error("Telegram login did not complete. Retry apps-of-agents telegram login.");
+    console.log("Telegram session saved. Run apps-of-agents telegram start.");
   } finally {
     await scope.close();
   }

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import * as prompts from "@clack/prompts";
-import { executable, runCommand, tunnelEnvironment, validateSecret } from "@apps-of-dots/runtime";
+import { executable, runCommand, tunnelEnvironment, validateSecret } from "@apps-of-agents/runtime";
 import { loadConfig, readSecrets } from "./config.js";
 
 export interface SetupOptions {

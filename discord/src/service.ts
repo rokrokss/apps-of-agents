@@ -4,8 +4,8 @@ import {
   tunnelEnvironment,
   validateSecret,
   type RuntimeStatus,
-} from "@apps-of-dots/runtime";
-import { withAppLock } from "@apps-of-dots/managed-mcp";
+} from "@apps-of-agents/runtime";
+import { withAppLock } from "@apps-of-agents/managed-mcp";
 import { loadConfig, parseGuilds, readSecrets, requireConfig, saveConfig } from "./config.js";
 import { runtime } from "./runtime.js";
 
@@ -49,7 +49,9 @@ export async function configureDiscord(
       previous &&
       (await (await runtime(home, { ...previous, tunnelClient: binary })).status()).processRunning
     )
-      throw new Error("Stop Discord before changing its configuration: apps-of-dots discord stop");
+      throw new Error(
+        "Stop Discord before changing its configuration: apps-of-agents discord stop",
+      );
     const help = await runCommand(
       binary,
       ["runtimes", "connect", "--help"],
@@ -84,7 +86,7 @@ export async function configureDiscord(
       bot: identity ?? "not checked",
       tunnelId: config.tunnelId,
       guilds: allowedGuilds.length ? allowedGuilds : "all guilds accessible to the bot",
-      next: "apps-of-dots discord start",
+      next: "apps-of-agents discord start",
     };
   });
 }

@@ -28,7 +28,7 @@ const noEvents = {
   content: [
     {
       type: "text" as const,
-      text: "MCP events are kept by the tunnel's server only (apps-of-dots reddit start).",
+      text: "MCP events are kept by the tunnel's server only (apps-of-agents reddit start).",
     },
   ],
 };
@@ -46,7 +46,7 @@ export function createServer(
   channels: Channels,
   events?: EventHub,
 ): McpServer {
-  const server = new McpServer({ name: "apps-of-dots-reddit", version: SERVER_VERSION });
+  const server = new McpServer({ name: "apps-of-agents-reddit", version: SERVER_VERSION });
   const send = async (envelope: Record<string, unknown>, text: string) => {
     const messageId = await discord.send(channels.outboxChannelId, frame(envelope, text));
     return reply({
@@ -231,7 +231,7 @@ export async function inspectTools() {
     bridgeBotId: "0",
   });
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-  const client = new Client({ name: "apps-of-dots-inspector", version: "0.1.0" });
+  const client = new Client({ name: "apps-of-agents-inspector", version: "0.1.0" });
   await server.connect(serverSide);
   await client.connect(clientSide);
   try {
@@ -277,7 +277,7 @@ export async function serve(
   if (hub) {
     const tools = createServer(discord, channels, hub);
     const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
-    const client = new Client({ name: "apps-of-dots-reddit-modern", version: SERVER_VERSION });
+    const client = new Client({ name: "apps-of-agents-reddit-modern", version: SERVER_VERSION });
     await tools.connect(serverSide);
     await client.connect(clientSide);
     const respond = modernHandler(client, hub, SERVER_VERSION);

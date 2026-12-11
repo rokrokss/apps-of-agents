@@ -10,7 +10,7 @@ one subreddit you moderate, it:
 - copies new, visible posts and comments in the subreddit to a Discord inbox channel, and follows
   Reddit edits and deletions there.
 
-It runs on Reddit's servers. Nothing in apps-of-dots needs to run for it to work, and it never
+It runs on Reddit's servers. Nothing in apps-of-agents needs to run for it to work, and it never
 receives requests from the internet; it only calls `discord.com`.
 
 ## Approval
@@ -39,7 +39,7 @@ never retried, so it cannot be posted twice.
 
 ## Setup
 
-You need the apps-of-dots Discord bot (the **agent**) in a Discord server, and a moderator account
+You need the apps-of-agents Discord bot (the **agent**) in a Discord server, and a moderator account
 for the subreddit. The first `devvit upload` creates a private playtest subreddit,
 `r/<app-name>_dev`, that you can use.
 
@@ -102,7 +102,7 @@ it.
 
 ## Try it
 
-From the agent bot (for example with the apps-of-dots Discord MCP's `discord_send_message`), write
+From the agent bot (for example with the apps-of-agents Discord MCP's `discord_send_message`), write
 to the outbox. To test by hand first, set **Agent bot user ID** to your own Discord user ID, type
 the request yourself, and switch it back afterwards:
 

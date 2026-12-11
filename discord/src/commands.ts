@@ -10,8 +10,8 @@ import {
   runCommand,
   tunnelEnvironment,
   type RuntimeStatus,
-} from "@apps-of-dots/runtime";
-import { showLogs } from "@apps-of-dots/managed-mcp";
+} from "@apps-of-agents/runtime";
+import { showLogs } from "@apps-of-agents/managed-mcp";
 import { loadConfig, requireConfig, readSecrets } from "./config.js";
 import { setup, verifyBot, type SetupOptions } from "./setup.js";
 import { inspectTools, runServer, TOOL_COUNT, SERVER_VERSION } from "./server.js";
@@ -128,7 +128,7 @@ export function registerDiscord(program: Command, home: () => string): void {
       const config = await loadConfig(directory);
       if (!config) {
         print(
-          { state: "not configured", next: "apps-of-dots discord setup" },
+          { state: "not configured", next: "apps-of-agents discord setup" },
           Boolean(options.json),
         );
         return;
@@ -185,7 +185,7 @@ export function registerDiscord(program: Command, home: () => string): void {
       const config = await requireConfig(directory);
       const status = await (await runtime(directory, config)).status();
       if (!status.logPath)
-        throw new Error("No runtime logs yet. Run apps-of-dots discord start first.");
+        throw new Error("No runtime logs yet. Run apps-of-agents discord start first.");
       await showLogs(
         status.logPath,
         Object.values(await readSecrets(directory, config)),

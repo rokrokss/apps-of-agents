@@ -1000,7 +1000,7 @@ def test_configure_allowed_roots_from_cli_updates_runtime_and_main_alias(tmp_pat
 def test_main_compatibility_wrappers_are_exported():
     assert main.send_message is not None
     assert main.validate_id is runtime.validate_id
-    # apps-of-dots can keep logs outside the source checkout.
+    # apps-of-agents can keep logs outside the source checkout.
     assert main.log_file_path == runtime.log_file_path
     if os.getenv("TELEGRAM_LOG_FILE"):
         assert main.log_file_path == os.environ["TELEGRAM_LOG_FILE"]

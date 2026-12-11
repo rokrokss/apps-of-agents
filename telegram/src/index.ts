@@ -8,7 +8,7 @@ import {
   saveConfig,
   type ManagedIntegration,
   type SetupOptions,
-} from "@apps-of-dots/managed-mcp";
+} from "@apps-of-agents/managed-mcp";
 import { SOURCE, TOOL_COUNT, login, webLogin, preflight, run, verifyAccount } from "./server.js";
 
 interface TelegramSetup extends SetupOptions {
@@ -59,8 +59,8 @@ export const telegram: ManagedIntegration = {
       tunnelId: c.tunnelId,
       toolCount: TOOL_COUNT,
       next: options.skipInstall
-        ? "apps-of-dots telegram install, then apps-of-dots telegram login"
-        : "apps-of-dots telegram login",
+        ? "apps-of-agents telegram install, then apps-of-agents telegram login"
+        : "apps-of-agents telegram login",
     };
   },
   login,
@@ -69,7 +69,7 @@ export const telegram: ManagedIntegration = {
   run,
   liveCheckHelp: "Check account authentication and tunnel configuration (stop first)",
   liveCheckInstructions:
-    "Telegram live checks require exclusive access to the session.\nRun apps-of-dots telegram stop, then apps-of-dots telegram doctor --live.\nRun apps-of-dots telegram start afterward to reconnect the tunnel.",
+    "Telegram live checks require exclusive access to the session.\nRun apps-of-agents telegram stop, then apps-of-agents telegram doctor --live.\nRun apps-of-agents telegram start afterward to reconnect the tunnel.",
   async liveCheck(home) {
     await requireStopped(home, telegram);
     return verifyAccount(home);

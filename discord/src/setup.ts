@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import * as prompts from "@clack/prompts";
-import { validateSecret, setupSummary } from "@apps-of-dots/runtime";
+import { validateSecret, setupSummary } from "@apps-of-agents/runtime";
 import { loadConfig, readSecrets } from "./config.js";
 import { configureDiscord } from "./service.js";
 export { verifyBot } from "./service.js";
@@ -22,7 +22,7 @@ function answer<T>(value: T | symbol): T {
 
 export async function setup(home: string, options: SetupOptions) {
   const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY && !options.json);
-  if (interactive) prompts.intro("apps-of-dots · Discord");
+  if (interactive) prompts.intro("apps-of-agents · Discord");
   const previous = await loadConfig(home);
   const saved = previous ? await readSecrets(home, previous).catch(() => undefined) : undefined;
   let tunnelId = options.tunnelId || previous?.tunnelId;

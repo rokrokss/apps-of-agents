@@ -4,8 +4,8 @@ import {
   tunnelEnvironment,
   validateSecret,
   type RuntimeStatus,
-} from "@apps-of-dots/runtime";
-import { withAppLock } from "@apps-of-dots/managed-mcp";
+} from "@apps-of-agents/runtime";
+import { withAppLock } from "@apps-of-agents/managed-mcp";
 import {
   loadConfig,
   parseSnowflake,
@@ -84,7 +84,7 @@ export async function configureReddit(
       previous &&
       (await (await runtime(home, { ...previous, tunnelClient: binary })).status()).processRunning
     )
-      throw new Error("Stop Reddit before changing its configuration: apps-of-dots reddit stop");
+      throw new Error("Stop Reddit before changing its configuration: apps-of-agents reddit stop");
     const help = await runCommand(
       binary,
       ["runtimes", "connect", "--help"],
@@ -132,7 +132,7 @@ export async function configureReddit(
       bot: identity ?? "not checked",
       tunnelId: config.tunnelId,
       agentAuthorId: agentBotId ?? "the bot's user ID",
-      next: "apps-of-dots reddit start",
+      next: "apps-of-agents reddit start",
     };
   });
 }

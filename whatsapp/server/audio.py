@@ -80,7 +80,7 @@ def convert_to_opus_ogg_temp(input_file, bitrate="32k", sample_rate=24000):
         FileNotFoundError: If the input file doesn't exist
         RuntimeError: If the ffmpeg conversion fails
     """
-    # apps-of-dots: keep converted uploads inside the bridge's permitted roots.
+    # apps-of-agents: keep converted uploads inside the bridge's permitted roots.
     # Validate the original before conversion, including resolved symlink targets.
     temp_dir = None
     if configured_roots := os.getenv("WHATSAPP_MEDIA_ROOTS"):

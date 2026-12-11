@@ -28,8 +28,8 @@ capabilities, and role hierarchy still apply.
 Inspect every tool name, description, and input schema without bot credentials:
 
 ```sh
-pnpm apps-of-dots discord tools
-pnpm apps-of-dots discord tools --json
+pnpm apps-of-agents discord tools
+pnpm apps-of-agents discord tools --json
 ```
 
 There is no MCP Events subscription or push notification service. Discord scheduled-event tools are
@@ -48,8 +48,8 @@ ordinary MCP tools and are included.
    [OpenAI Platform](https://platform.openai.com/settings/organization/tunnels) and associate your
    ChatGPT workspace. Its runtime key needs tunnel **Read** and **Use** access; this CLI does not
    create tunnels or require an admin key.
-4. Run `pnpm apps-of-dots discord setup`, then `pnpm apps-of-dots discord start`. Keys are collected
-   through hidden prompts.
+4. Run `pnpm apps-of-agents discord setup`, then `pnpm apps-of-agents discord start`. Keys are
+   collected through hidden prompts.
 5. Wait for `status` to report readiness, then add the tunnel in ChatGPT Plugins with **No
    authentication**. Ask your dot to list servers/channels to verify the first real tool call.
 
@@ -62,7 +62,7 @@ not bypass Discord's role hierarchy or server feature requirements. See the
 Create private files containing one token/key each, then use file paths:
 
 ```sh
-pnpm apps-of-dots discord setup \
+pnpm apps-of-agents discord setup \
   --tunnel-id tunnel_YOUR_ID \
   --bot-token-file /private/path/discord-token \
   --tunnel-key-file /private/path/tunnel-key \
@@ -113,7 +113,7 @@ actual absolute path. Use an absolute Node path if the client's PATH does not in
   "mcpServers": {
     "discord": {
       "command": "node",
-      "args": ["/absolute/apps-of-dots/dist/cli.js", "discord", "mcp"]
+      "args": ["/absolute/apps-of-agents/dist/cli.js", "discord", "mcp"]
     }
   }
 }
@@ -126,9 +126,9 @@ operational messages go to stderr.
 
 Default data locations:
 
-- macOS: `~/Library/Application Support/apps-of-dots`
-- Linux: `${XDG_DATA_HOME:-~/.local/share}/apps-of-dots`
-- Override: `--home <path>` or `APPS_OF_DOTS_HOME`
+- macOS: `~/Library/Application Support/apps-of-agents`
+- Linux: `${XDG_DATA_HOME:-~/.local/share}/apps-of-agents`
+- Override: `--home <path>` or `APPS_OF_AGENTS_HOME`
 
 Settings live in `discord/config.json`. Tokens live in a separate versioned secret directory.
 Configuration commits only after both credential files exist. Directories use `0700` and files use

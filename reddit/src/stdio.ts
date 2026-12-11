@@ -6,7 +6,7 @@ import { runServer } from "./server.js";
 // Events, so it is the only process that writes reddit/events.json.
 const home = process.argv[2];
 try {
-  if (!home) throw new Error("Missing apps-of-dots data directory.");
+  if (!home) throw new Error("Missing apps-of-agents data directory.");
   const absoluteHome = resolve(home);
   const config = await requireConfig(absoluteHome);
   const secrets = await readSecrets(absoluteHome, config);

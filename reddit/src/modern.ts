@@ -148,7 +148,7 @@ export function modernHandler(tools: Client, hub: EventHub, version: string) {
         ...answer.result,
         resultType: "complete",
         _meta: {
-          "io.modelcontextprotocol/serverInfo": { name: "apps-of-dots-reddit", version },
+          "io.modelcontextprotocol/serverInfo": { name: "apps-of-agents-reddit", version },
         },
       },
     };

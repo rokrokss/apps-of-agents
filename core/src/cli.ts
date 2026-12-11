@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 import { Command } from "commander";
-import { dataHome } from "@apps-of-dots/runtime";
-import { registerDiscord } from "@apps-of-dots/discord";
-import { registerReddit } from "@apps-of-dots/reddit";
-import { registerTelegram } from "@apps-of-dots/telegram";
-import { registerWhatsApp } from "@apps-of-dots/whatsapp";
+import { dataHome } from "@apps-of-agents/runtime";
+import { registerDiscord } from "@apps-of-agents/discord";
+import { registerReddit } from "@apps-of-agents/reddit";
+import { registerTelegram } from "@apps-of-agents/telegram";
+import { registerWhatsApp } from "@apps-of-agents/whatsapp";
 import { integrations } from "./catalog.js";
 import { openBrowser, startWebUi } from "./ui/server.js";
 
 const program = new Command()
-  .name("apps-of-dots")
+  .name("apps-of-agents")
   .description("Self-hosted MCP integrations for OpenAI dots")
   .version("0.1.0")
-  .option("--home <path>", "Override the private data directory (or APPS_OF_DOTS_HOME)")
+  .option("--home <path>", "Override the private data directory (or APPS_OF_AGENTS_HOME)")
   .showHelpAfterError();
 
 program

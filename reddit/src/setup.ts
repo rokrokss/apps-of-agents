@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import * as prompts from "@clack/prompts";
-import { validateSecret, setupSummary } from "@apps-of-dots/runtime";
+import { validateSecret, setupSummary } from "@apps-of-agents/runtime";
 import { loadConfig, readSecrets } from "./config.js";
 import { configureReddit } from "./service.js";
 
@@ -23,7 +23,7 @@ function answer<T>(value: T | symbol): T {
 
 export async function setup(home: string, options: SetupOptions) {
   const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY && !options.json);
-  if (interactive) prompts.intro("apps-of-dots · Reddit");
+  if (interactive) prompts.intro("apps-of-agents · Reddit");
   const previous = await loadConfig(home);
   const saved = previous ? await readSecrets(home, previous).catch(() => undefined) : undefined;
   async function value(given: string | undefined, existing: string | undefined, message: string) {

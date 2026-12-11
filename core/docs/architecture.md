@@ -7,7 +7,7 @@ flowchart LR
     Tunnel -->|Private stdio| Adapter[Discord credential adapter]
     Adapter -->|Private stdio| MCP[Local Discord server · 99 tools]
     MCP <-->|Bot API and Gateway| Discord[Discord]
-    CLI[apps-of-dots CLI] -->|Configure and manage| Tunnel
+    CLI[apps-of-agents CLI] -->|Configure and manage| Tunnel
 ```
 
 One local Discord server process runs per managed tunnel. The stdio adapter loads private

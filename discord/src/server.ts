@@ -2,13 +2,13 @@ import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { childEnvironment } from "@apps-of-dots/managed-mcp";
+import { childEnvironment } from "@apps-of-agents/managed-mcp";
 
 const require = createRequire(import.meta.url);
 export const SERVER_VERSION = "0.1.0";
 export const TOOL_COUNT = 99;
 export function serverEntry(): string {
-  return require.resolve("@apps-of-dots/discord-server");
+  return require.resolve("@apps-of-agents/discord-server");
 }
 
 export function discordEnvironment(token: string, guilds: string[] = []): Record<string, string> {
@@ -30,7 +30,7 @@ export async function inspectTools(
   args = [serverEntry()],
   env = discordEnvironment(""),
 ) {
-  const client = new Client({ name: "apps-of-dots-inspector", version: "0.1.0" });
+  const client = new Client({ name: "apps-of-agents-inspector", version: "0.1.0" });
   const transport = new StdioClientTransport({ command, args, env, stderr: "pipe" });
   try {
     await client.connect(transport, { timeout: 10_000 });

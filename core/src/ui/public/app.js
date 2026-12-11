@@ -378,7 +378,9 @@ function renderDetail() {
 async function refresh() {
   if (loading) return;
   if (!token) {
-    notice("Open the setup link printed by apps-of-dots ui in your terminal to unlock this page.");
+    notice(
+      "Open the setup link printed by apps-of-agents ui in your terminal to unlock this page.",
+    );
     return;
   }
   loading = true;
@@ -397,7 +399,7 @@ async function refresh() {
     connectionNotice = true;
     notice(
       error.name === "TypeError" || error.name === "TimeoutError"
-        ? "The setup center isn’t responding. Check the terminal running apps-of-dots ui, then refresh this page."
+        ? "The setup center isn’t responding. Check the terminal running apps-of-agents ui, then refresh this page."
         : error.message,
     );
   } finally {

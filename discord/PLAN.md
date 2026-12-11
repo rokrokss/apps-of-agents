@@ -4,7 +4,7 @@ Updated 2026-10-08 after the research plan and the user's scope correction.
 
 ## Accepted decisions
 
-- The CLI is **`apps-of-dots`**, matching the repository.
+- The CLI is **`apps-of-agents`**, matching the repository.
 - All **99 upstream tools** remain usable, including writes and administration.
 - Discord does **not** need MCP Events. No webhook sender, subscription database, outbox, SDK v2
   migration, or gateway-event changes.

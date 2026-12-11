@@ -6,7 +6,7 @@ coverage/
 !.env.example
 *.tsbuildinfo
 .DS_Store
-.apps-of-dots/
+.apps-of-agents/
 .venv/
 __pycache__/
 *.pyc

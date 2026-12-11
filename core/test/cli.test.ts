@@ -12,7 +12,7 @@ const cli = fileURLToPath(new URL("../../dist/cli.js", import.meta.url));
 
 test("CLI name, catalog and help describe the implemented scope", async () => {
   const { stdout } = await exec(process.execPath, [cli, "--help"]);
-  assert.match(stdout, /Usage: apps-of-dots/);
+  assert.match(stdout, /Usage: apps-of-agents/);
   assert.ok(!stdout.includes("dot-apps"));
   const result = await exec(process.execPath, [cli, "list", "--json"]);
   const catalog = JSON.parse(result.stdout);

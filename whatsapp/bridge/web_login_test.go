@@ -52,7 +52,7 @@ func TestWebLoginEventsFollowEveryRotationAndScan(t *testing.T) {
 }
 
 func TestWebLoginExpiryAndOptIn(t *testing.T) {
-	t.Setenv("APPS_OF_DOTS_LOGIN_EVENTS", "")
+	t.Setenv("APPS_OF_AGENTS_LOGIN_EVENTS", "")
 	if webLoginEvents() != nil {
 		t.Fatal("terminal login must not open a web event pipe")
 	}

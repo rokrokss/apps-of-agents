@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { open, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
-import { privateDirectory } from "@apps-of-dots/runtime";
+import { privateDirectory } from "@apps-of-agents/runtime";
 import { appDirectory } from "./config.js";
 
 // The lock covers setup/install/login and the lifetime of a stdio supervisor.

@@ -75,7 +75,7 @@ export class TunnelRuntime {
   readonly env: NodeJS.ProcessEnv;
   constructor(readonly options: TunnelOptions) {
     if (!/^[a-z][a-z0-9-]*$/.test(options.app)) throw new Error("Invalid app identifier.");
-    this.alias = `apps-of-dots-${options.app}`;
+    this.alias = `apps-of-agents-${options.app}`;
     this.env = tunnelEnvironment(options.home);
   }
 

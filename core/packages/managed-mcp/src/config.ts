@@ -6,7 +6,7 @@ import {
   privateWrite,
   readOptional,
   validateSecret,
-} from "@apps-of-dots/runtime";
+} from "@apps-of-agents/runtime";
 
 export interface ManagedConfig {
   version: 1;
@@ -45,13 +45,13 @@ export async function loadConfig(home: string, app: string): Promise<ManagedConf
       throw new Error();
     return c;
   } catch {
-    throw new Error(`Invalid ${app} configuration. Run apps-of-dots ${app} setup.`);
+    throw new Error(`Invalid ${app} configuration. Run apps-of-agents ${app} setup.`);
   }
 }
 
 export async function requireConfig(home: string, app: string): Promise<ManagedConfig> {
   const c = await loadConfig(home, app);
-  if (!c) throw new Error(`Run apps-of-dots ${app} setup first.`);
+  if (!c) throw new Error(`Run apps-of-agents ${app} setup first.`);
   return c;
 }
 
@@ -61,7 +61,7 @@ export async function readSecrets(
   c: ManagedConfig,
 ): Promise<Record<string, string>> {
   const raw = await readOptional(join(secretDirectory(home, app, c), "credentials.json"));
-  if (!raw) throw new Error(`Missing ${app} credentials. Run apps-of-dots ${app} setup.`);
+  if (!raw) throw new Error(`Missing ${app} credentials. Run apps-of-agents ${app} setup.`);
   const secrets: unknown = JSON.parse(raw);
   if (!secrets || typeof secrets !== "object" || Array.isArray(secrets))
     throw new Error("Invalid credentials file.");

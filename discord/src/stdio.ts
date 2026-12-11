@@ -5,7 +5,7 @@ import { runServer } from "./server.js";
 // This entrypoint is launched by tunnel-client. Only the local MCP owns stdout.
 const home = process.argv[2];
 try {
-  if (!home) throw new Error("Missing apps-of-dots data directory.");
+  if (!home) throw new Error("Missing apps-of-agents data directory.");
   const absoluteHome = resolve(home);
   const config = await requireConfig(absoluteHome);
   const secrets = await readSecrets(absoluteHome, config);

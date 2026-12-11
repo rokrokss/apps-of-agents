@@ -25,7 +25,7 @@ export function loginProcess(
   options.signal.throwIfAborted();
   const child = spawn(options.command, options.args, {
     cwd: options.cwd,
-    env: { ...options.env, APPS_OF_DOTS_LOGIN_EVENTS: "3" },
+    env: { ...options.env, APPS_OF_AGENTS_LOGIN_EVENTS: "3" },
     detached: true,
     stdio: ["pipe", "ignore", "ignore", "pipe"],
   });

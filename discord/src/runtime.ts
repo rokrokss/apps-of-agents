@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { TunnelRuntime, readOptional } from "@apps-of-dots/runtime";
+import { TunnelRuntime, readOptional } from "@apps-of-agents/runtime";
 import { secretPaths, type DiscordConfig } from "./config.js";
 
 export function stdioEntry(): string {

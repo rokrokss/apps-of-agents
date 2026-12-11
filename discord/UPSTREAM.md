@@ -1,7 +1,8 @@
 # Source provenance
 
 The complete TypeScript implementation and its tests live in [`server/`](server/), built as the
-local `@apps-of-dots/discord-server` workspace package. There is no external Discord MCP dependency.
+local `@apps-of-agents/discord-server` workspace package. There is no external Discord MCP
+dependency.
 
 | Item              | Imported baseline                                                                     |
 | ----------------- | ------------------------------------------------------------------------------------- |

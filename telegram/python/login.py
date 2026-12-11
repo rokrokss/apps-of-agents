@@ -52,7 +52,7 @@ async def main():
     transport = None
     reader = None
     if web:
-        if os.environ.get("APPS_OF_DOTS_LOGIN_EVENTS") != "3":
+        if os.environ.get("APPS_OF_AGENTS_LOGIN_EVENTS") != "3":
             raise RuntimeError("Web login requires a private event pipe.")
         stream = os.fdopen(3, "w", buffering=1, closefd=False)
         reader = asyncio.StreamReader(limit=8192)
@@ -70,7 +70,7 @@ async def main():
         await client.connect()
         if not await client.is_user_authorized():
             if "--check" in sys.argv:
-                raise RuntimeError("Session is not authorized. Run apps-of-dots telegram login.")
+                raise RuntimeError("Session is not authorized. Run apps-of-agents telegram login.")
             if not web:
                 print("Telegram: Settings > Devices > Link Desktop Device. Scan this QR code.")
             for _ in range(5):

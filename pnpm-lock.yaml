@@ -8,22 +8,22 @@ importers:
 
   .:
     dependencies:
-      '@apps-of-dots/discord':
+      '@apps-of-agents/discord':
         specifier: workspace:*
         version: link:discord
-      '@apps-of-dots/managed-mcp':
+      '@apps-of-agents/managed-mcp':
         specifier: workspace:*
         version: link:core/packages/managed-mcp
-      '@apps-of-dots/reddit':
+      '@apps-of-agents/reddit':
         specifier: workspace:*
         version: link:reddit
-      '@apps-of-dots/runtime':
+      '@apps-of-agents/runtime':
         specifier: workspace:*
         version: link:core/packages/runtime
-      '@apps-of-dots/telegram':
+      '@apps-of-agents/telegram':
         specifier: workspace:*
         version: link:telegram
-      '@apps-of-dots/whatsapp':
+      '@apps-of-agents/whatsapp':
         specifier: workspace:*
         version: link:whatsapp
       commander:
@@ -54,7 +54,7 @@ importers:
 
   core/packages/managed-mcp:
     dependencies:
-      '@apps-of-dots/runtime':
+      '@apps-of-agents/runtime':
         specifier: workspace:*
         version: link:../runtime
       '@clack/prompts':
@@ -71,13 +71,13 @@ importers:
 
   discord:
     dependencies:
-      '@apps-of-dots/discord-server':
+      '@apps-of-agents/discord-server':
         specifier: workspace:*
         version: link:server
-      '@apps-of-dots/managed-mcp':
+      '@apps-of-agents/managed-mcp':
         specifier: workspace:*
         version: link:../core/packages/managed-mcp
-      '@apps-of-dots/runtime':
+      '@apps-of-agents/runtime':
         specifier: workspace:*
         version: link:../core/packages/runtime
       '@clack/prompts':
@@ -107,10 +107,10 @@ importers:
 
   reddit:
     dependencies:
-      '@apps-of-dots/managed-mcp':
+      '@apps-of-agents/managed-mcp':
         specifier: workspace:*
         version: link:../core/packages/managed-mcp
-      '@apps-of-dots/runtime':
+      '@apps-of-agents/runtime':
         specifier: workspace:*
         version: link:../core/packages/runtime
       '@clack/prompts':
@@ -149,10 +149,10 @@ importers:
 
   telegram:
     dependencies:
-      '@apps-of-dots/managed-mcp':
+      '@apps-of-agents/managed-mcp':
         specifier: workspace:*
         version: link:../core/packages/managed-mcp
-      '@apps-of-dots/runtime':
+      '@apps-of-agents/runtime':
         specifier: workspace:*
         version: link:../core/packages/runtime
       commander:
@@ -161,10 +161,10 @@ importers:
 
   whatsapp:
     dependencies:
-      '@apps-of-dots/managed-mcp':
+      '@apps-of-agents/managed-mcp':
         specifier: workspace:*
         version: link:../core/packages/managed-mcp
-      '@apps-of-dots/runtime':
+      '@apps-of-agents/runtime':
         specifier: workspace:*
         version: link:../core/packages/runtime
       commander:

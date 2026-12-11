@@ -24,10 +24,10 @@ prerequisites.
 3. Build this repository, then run:
 
 ```sh
-pnpm apps-of-dots telegram setup
-pnpm apps-of-dots telegram login
-pnpm apps-of-dots telegram start
-pnpm apps-of-dots telegram status
+pnpm apps-of-agents telegram setup
+pnpm apps-of-agents telegram login
+pnpm apps-of-agents telegram start
+pnpm apps-of-agents telegram status
 ```
 
 `setup` prompts for the tunnel ID, hidden runtime key, API ID, and hidden API hash, then installs
@@ -43,7 +43,7 @@ tunnel authenticates access; everyone allowed to use it shares this Telegram acc
 ### Non-interactive provisioning
 
 ```sh
-pnpm apps-of-dots telegram setup \
+pnpm apps-of-agents telegram setup \
   --tunnel-id tunnel_YOUR_TELEGRAM_ID \
   --tunnel-key-file /private/path/tunnel-key \
   --api-id 12345678 \
@@ -58,13 +58,13 @@ Pass new key files to rotate credentials. Stop the tunnel before setup, install 
 ## Operations
 
 ```sh
-pnpm apps-of-dots telegram tools --json
-pnpm apps-of-dots telegram doctor
-pnpm apps-of-dots telegram logs --follow
-pnpm apps-of-dots telegram restart
-pnpm apps-of-dots telegram stop
-pnpm apps-of-dots telegram doctor --live # Requires the tunnel/local MCP to be stopped
-pnpm apps-of-dots telegram start         # Reconnect after the check
+pnpm apps-of-agents telegram tools --json
+pnpm apps-of-agents telegram doctor
+pnpm apps-of-agents telegram logs --follow
+pnpm apps-of-agents telegram restart
+pnpm apps-of-agents telegram stop
+pnpm apps-of-agents telegram doctor --live # Requires the tunnel/local MCP to be stopped
+pnpm apps-of-agents telegram start         # Reconnect after the check
 ```
 
 `tools` and ordinary `doctor` inspect the local tool schemas without connecting to Telegram.
@@ -81,7 +81,7 @@ implementation over local stdio:
   "mcpServers": {
     "telegram": {
       "command": "node",
-      "args": ["/absolute/apps-of-dots/dist/cli.js", "telegram", "mcp"]
+      "args": ["/absolute/apps-of-agents/dist/cli.js", "telegram", "mcp"]
     }
   }
 }
@@ -93,7 +93,7 @@ background supervision. Run `start` again after a reboot.
 
 ## Storage and scope
 
-Under the common private data home (`--home` or `APPS_OF_DOTS_HOME`):
+Under the common private data home (`--home` or `APPS_OF_AGENTS_HOME`):
 
 - `telegram/config.json`: tunnel settings and API ID.
 - `telegram/secrets/<generation>/`: API hash and tunnel key, owner-only files.

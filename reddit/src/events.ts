@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { join } from "node:path";
 import { z } from "zod";
-import { privateWrite, readOptional } from "@apps-of-dots/runtime";
+import { privateWrite, readOptional } from "@apps-of-agents/runtime";
 
 // OpenAI MCP Events for the tunnel's Reddit server: subscriptions, an inbox of events for the
 // pending/acknowledge tools, and webhook delivery as Standard Webhooks
@@ -474,7 +474,7 @@ export class EventHub {
       url,
       {
         "Content-Type": "application/json",
-        "User-Agent": "apps-of-dots-reddit",
+        "User-Agent": "apps-of-agents-reddit",
         "webhook-id": msgId,
         "webhook-timestamp": String(unix),
         "webhook-signature": sign(secrets, msgId, unix, body),

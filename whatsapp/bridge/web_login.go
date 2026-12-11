@@ -11,7 +11,7 @@ import (
 // Only the local UI launcher opts into this inherited pipe. No QR enters logs,
 // the REST API or MCP stdout. CLI pairing keeps its terminal renderer.
 func webLoginEvents() *os.File {
-	if os.Getenv("APPS_OF_DOTS_LOGIN_EVENTS") != "3" {
+	if os.Getenv("APPS_OF_AGENTS_LOGIN_EVENTS") != "3" {
 		return nil
 	}
 	return os.NewFile(3, "login-events")

@@ -11,8 +11,8 @@ import { requireInstallation, sourcePaths, type SourceSpec } from "./source.js";
 export async function inspectCatalog(home: string, source: SourceSpec) {
   await requireInstallation(home, source);
   const paths = sourcePaths(home, source);
-  const temporary = await mkdtemp(join(tmpdir(), "apps-of-dots-catalog-"));
-  const client = new Client({ name: "apps-of-dots-inspector", version: "0.1.0" });
+  const temporary = await mkdtemp(join(tmpdir(), "apps-of-agents-catalog-"));
+  const client = new Client({ name: "apps-of-agents-inspector", version: "0.1.0" });
   const transport = new StdioClientTransport({
     command: paths.python,
     args: [

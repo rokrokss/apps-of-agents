@@ -25,9 +25,9 @@ Use a dedicated bot with the permissions needed for the servers where it should 
 
 ## Local setup center
 
-`apps-of-dots ui` binds only to IPv4 loopback. An unpredictable per-process token in the printed URL
-fragment authorizes API reads and writes; the browser removes it from the URL and keeps it in tab
-session storage for refreshes. Restarting the UI invalidates old links. Do not share the link or
+`apps-of-agents ui` binds only to IPv4 loopback. An unpredictable per-process token in the printed
+URL fragment authorizes API reads and writes; the browser removes it from the URL and keeps it in
+tab session storage for refreshes. Restarting the UI invalidates old links. Do not share the link or
 forward/publish the listener. Host and Origin checks, bearer authentication, and a restrictive
 content security policy protect the management API from other websites. No request bodies are
 logged.

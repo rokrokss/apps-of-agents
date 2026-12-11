@@ -1,5 +1,5 @@
 {
-  "name": "@apps-of-dots/discord-server",
+  "name": "@apps-of-agents/discord-server",
   "version": "0.1.0",
   "private": true,
   "description": "In-repository Discord MCP implementation (99 tools)",

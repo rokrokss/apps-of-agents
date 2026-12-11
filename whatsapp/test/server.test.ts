@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { setTimeout as delay } from "node:timers/promises";
-import { saveConfig } from "@apps-of-dots/managed-mcp";
+import { saveConfig } from "@apps-of-agents/managed-mcp";
 import { fixture } from "../../core/test/helpers.js";
 import { fakeInstallation, unusedPort } from "../../core/packages/managed-mcp/test/helpers.js";
 import { SOURCE, stateDirectory, whatsappEnvironment } from "../src/server.js";

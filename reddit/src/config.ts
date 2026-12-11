@@ -6,7 +6,7 @@ import {
   privateWrite,
   readOptional,
   validateSecret,
-} from "@apps-of-dots/runtime";
+} from "@apps-of-agents/runtime";
 
 export interface RedditConfig {
   version: 1;
@@ -44,7 +44,7 @@ export function parseConfig(raw: string): RedditConfig {
   try {
     value = JSON.parse(raw) as RedditConfig;
   } catch {
-    throw new Error("Invalid Reddit config JSON. Run apps-of-dots reddit setup.");
+    throw new Error("Invalid Reddit config JSON. Run apps-of-agents reddit setup.");
   }
   if (
     !value ||
@@ -60,7 +60,9 @@ export function parseConfig(raw: string): RedditConfig {
     typeof value.secretId !== "string" ||
     !/^[0-9a-f-]{36}$/.test(value.secretId ?? "")
   ) {
-    throw new Error("Unsupported or invalid Reddit configuration. Run apps-of-dots reddit setup.");
+    throw new Error(
+      "Unsupported or invalid Reddit configuration. Run apps-of-agents reddit setup.",
+    );
   }
   return value;
 }
@@ -72,7 +74,7 @@ export async function loadConfig(home: string): Promise<RedditConfig | undefined
 
 export async function requireConfig(home: string): Promise<RedditConfig> {
   const config = await loadConfig(home);
-  if (!config) throw new Error("Reddit is not configured. Run apps-of-dots reddit setup.");
+  if (!config) throw new Error("Reddit is not configured. Run apps-of-agents reddit setup.");
   return config;
 }
 
@@ -80,7 +82,7 @@ export async function readSecrets(home: string, config: RedditConfig) {
   const paths = secretPaths(home, config);
   const [bot, tunnel] = await Promise.all([readOptional(paths.bot), readOptional(paths.tunnel)]);
   if (!bot || !tunnel)
-    throw new Error("Reddit credentials are missing. Run apps-of-dots reddit setup.");
+    throw new Error("Reddit credentials are missing. Run apps-of-agents reddit setup.");
   return { bot: validateSecret(bot, "Bot token"), tunnel: validateSecret(tunnel, "Tunnel key") };
 }
 

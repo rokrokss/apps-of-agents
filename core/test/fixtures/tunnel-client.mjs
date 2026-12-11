@@ -35,7 +35,7 @@ else if (args[1] === "connect") {
     console.error(process.env.FIXTURE_CONNECT_ERROR);
     process.exit(1);
   }
-  const logPath = join(root, alias === "apps-of-dots-discord" ? "runtime.log" : `${alias}.log`);
+  const logPath = join(root, alias === "apps-of-agents-discord" ? "runtime.log" : `${alias}.log`);
   if (!existsSync(logPath)) writeFileSync(logPath, "Fixture runtime started\n");
   result = {
     runtime_state: "ready",

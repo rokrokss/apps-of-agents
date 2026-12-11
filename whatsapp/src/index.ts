@@ -8,7 +8,7 @@ import {
   saveConfig,
   type ManagedIntegration,
   type SetupOptions,
-} from "@apps-of-dots/managed-mcp";
+} from "@apps-of-agents/managed-mcp";
 import { SOURCE, TOOL_COUNT, login, webLogin, preflight, run, verifyAccount } from "./server.js";
 
 interface WhatsAppSetup extends SetupOptions {
@@ -47,8 +47,8 @@ export const whatsapp: ManagedIntegration = {
       bridgePort: Number(bridgePort),
       toolCount: TOOL_COUNT,
       next: options.skipInstall
-        ? "apps-of-dots whatsapp install, then apps-of-dots whatsapp login"
-        : "apps-of-dots whatsapp login",
+        ? "apps-of-agents whatsapp install, then apps-of-agents whatsapp login"
+        : "apps-of-agents whatsapp login",
     };
   },
   login,
@@ -57,7 +57,7 @@ export const whatsapp: ManagedIntegration = {
   run,
   liveCheckHelp: "Check account connection and tunnel configuration (start first)",
   liveCheckInstructions:
-    "WhatsApp live checks use the running bridge.\nRun apps-of-dots whatsapp start, then apps-of-dots whatsapp doctor --live.",
+    "WhatsApp live checks use the running bridge.\nRun apps-of-agents whatsapp start, then apps-of-agents whatsapp doctor --live.",
   liveCheck: verifyAccount,
 };
 export function registerWhatsApp(program: Command, home: () => string): void {

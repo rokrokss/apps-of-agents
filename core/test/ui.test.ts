@@ -203,7 +203,7 @@ test(
     ui.server.closeAllConnections();
     await closed;
     const saved = JSON.parse(
-      await readFile(join(ui.home, "tunnel-state", "fixture-apps-of-dots-discord.json"), "utf8"),
+      await readFile(join(ui.home, "tunnel-state", "fixture-apps-of-agents-discord.json"), "utf8"),
     );
     assert.equal(saved.process_running, true);
   },
@@ -344,7 +344,7 @@ test("a running but pending tunnel stays distinct from readiness and can recover
   assert.equal(state.apps[0].ready, false);
   assert.match(state.job.message, /Waiting/);
   await writeFile(
-    join(ui.home, "tunnel-state", "fixture-apps-of-dots-discord.json"),
+    join(ui.home, "tunnel-state", "fixture-apps-of-agents-discord.json"),
     JSON.stringify({ runtime_state: "ready", process_running: true, healthy: true, ready: true }),
   );
   assert.equal((await ui.api()).body.apps[0].ready, true);

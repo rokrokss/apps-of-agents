@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="brand/out/banner-1400x560.png" alt="apps of dots: your apps, connected to your dot" width="100%" />
-  <h1>apps of dots</h1>
+  <img src="brand/out/banner-1400x560.png" alt="apps of agents: your apps, connected to your dot" width="100%" />
+  <h1>apps of agents</h1>
   <p>Bring your apps to your OpenAI dot.</p>
   <p>
     <b>Self-hosted MCP for Discord, Telegram, WhatsApp and Reddit, connected through your own Secure MCP
@@ -8,7 +8,7 @@
     Outbound only. No public server, no open ports, no ngrok or Tailscale Funnel.
   </p>
   <p>
-    <a href="https://github.com/rokrokss/apps-of-dots/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rokrokss/apps-of-dots/actions/workflows/ci.yml/badge.svg" /></a>
+    <a href="https://github.com/rokrokss/apps-of-agents/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rokrokss/apps-of-agents/actions/workflows/ci.yml/badge.svg" /></a>
     <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-245d47" /></a>
     <img alt="Node.js 24+" src="https://img.shields.io/badge/node-24%2B-6e8c64" />
     <img alt="macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-8aa77e" />
@@ -25,9 +25,9 @@
 ## Intro
 
 [dots](https://openai.com/index/introducing-dots/) are OpenAI's always-on agents in ChatGPT, and
-they reach your apps through plugins. apps of dots adds the apps you run yourself: each integration
-is a local MCP server on your computer, and Secure MCP Tunnel connects supported OpenAI clients to
-it without a public server. One command line and one local setup page manage them all.
+they reach your apps through plugins. apps of agents adds the apps you run yourself: each
+integration is a local MCP server on your computer, and Secure MCP Tunnel connects supported OpenAI
+clients to it without a public server. One command line and one local setup page manage them all.
 
 | Integration          | Location                                                                             | What it provides                                                        |
 | -------------------- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
@@ -45,21 +45,21 @@ tools remain available.
 ## How it works
 
 <p align="center">
-  <img src="brand/out/how-it-works.png" alt="Your app account, apps of dots on your computer, Secure MCP Tunnel, then your dot in ChatGPT" width="100%" />
+  <img src="brand/out/how-it-works.png" alt="Your app account, apps of agents on your computer, Secure MCP Tunnel, then your dot in ChatGPT" width="100%" />
 </p>
 
 Your credentials and account sessions stay in a private data directory on your computer. The
 official tunnel-client only makes an outbound HTTPS connection to OpenAI, so there is no port to
 open or forward, no reverse proxy, and nothing to expose with ngrok, Cloudflare Tunnel, or Tailscale
-Funnel. Nothing apps of dots runs is reachable from the internet. You add the tunnel to ChatGPT as a
-custom MCP server. See the [architecture](core/docs/architecture.md) for process and credential
+Funnel. Nothing apps of agents runs is reachable from the internet. You add the tunnel to ChatGPT as
+a custom MCP server. See the [architecture](core/docs/architecture.md) for process and credential
 details.
 
 ## Installation
 
 ```sh
-git clone https://github.com/rokrokss/apps-of-dots.git
-cd apps-of-dots
+git clone https://github.com/rokrokss/apps-of-agents.git
+cd apps-of-agents
 pnpm install --frozen-lockfile
 pnpm build
 ```
@@ -84,7 +84,7 @@ brew install node pnpm uv go openai/tools/tunnel-client
 </details>
 
 <details>
-<summary><strong>Standalone <code>apps-of-dots</code> command</strong></summary>
+<summary><strong>Standalone <code>apps-of-agents</code> command</strong></summary>
 
 Run `pnpm link --global` after building. Its global bin directory must be on your PATH; keep this
 checkout in place. There is no published npm release yet.
@@ -95,9 +95,9 @@ checkout in place. There is no published npm release yet.
 <summary><strong>Laptops and multiple machines</strong></summary>
 
 - Set up each machine separately and sign in to Telegram and WhatsApp there with a QR code. Do not
-  copy the private data directory (`~/Library/Application Support/apps-of-dots` on macOS): it holds
-  absolute paths and locally built binaries, and a Telegram session used from two machines at once
-  fails with a duplicate-session error.
+  copy the private data directory (`~/Library/Application Support/apps-of-agents` on macOS): it
+  holds absolute paths and locally built binaries, and a Telegram session used from two machines at
+  once fails with a duplicate-session error.
 - Run one active client per tunnel ID. Give each machine its own tunnel IDs, or stop the old one
   first.
 - Stopping a tunnel does not revoke an account session. Remove machines you no longer use from the
@@ -112,7 +112,7 @@ checkout in place. There is no published npm release yet.
 After [installation](#installation), run:
 
 ```sh
-pnpm apps-of-dots ui
+pnpm apps-of-agents ui
 ```
 
 <p align="center">
@@ -152,9 +152,9 @@ mode.
 You need a Discord bot token and an OpenAI tunnel ID with its runtime key.
 
 ```sh
-pnpm apps-of-dots discord setup
-pnpm apps-of-dots discord start
-pnpm apps-of-dots discord status
+pnpm apps-of-agents discord setup
+pnpm apps-of-agents discord start
+pnpm apps-of-agents discord status
 ```
 
 Setup collects keys with hidden input. Enable **Message Content** and **Server Members** intents in
@@ -175,15 +175,15 @@ at runtime. Telegram/WhatsApp setup installs locked libraries using `uv` and bui
 WhatsApp bridge (see [requirements](#installation)). Use a separate tunnel ID for each app.
 
 ```sh
-pnpm apps-of-dots telegram setup
-pnpm apps-of-dots telegram login
-pnpm apps-of-dots telegram start
-pnpm apps-of-dots telegram status
+pnpm apps-of-agents telegram setup
+pnpm apps-of-agents telegram login
+pnpm apps-of-agents telegram start
+pnpm apps-of-agents telegram status
 
-pnpm apps-of-dots whatsapp setup
-pnpm apps-of-dots whatsapp login
-pnpm apps-of-dots whatsapp start
-pnpm apps-of-dots whatsapp status
+pnpm apps-of-agents whatsapp setup
+pnpm apps-of-agents whatsapp login
+pnpm apps-of-agents whatsapp start
+pnpm apps-of-agents whatsapp status
 ```
 
 Telegram setup needs an API ID/hash from `my.telegram.org`. The setup center displays the QR code
@@ -204,9 +204,9 @@ talks to this computer through two private Discord channels. You need that app, 
 Discord bot for this computer (your Discord integration's bot works), and a separate tunnel.
 
 ```sh
-pnpm apps-of-dots reddit setup --outbox-channel <id> --inbox-channel <id> --bridge-bot <id>
-pnpm apps-of-dots reddit start
-pnpm apps-of-dots reddit status
+pnpm apps-of-agents reddit setup --outbox-channel <id> --inbox-channel <id> --bridge-bot <id>
+pnpm apps-of-agents reddit start
+pnpm apps-of-agents reddit status
 ```
 
 Setup checks that the bot can read both channels and prints its user ID; enter that ID as **Agent
@@ -223,13 +223,13 @@ command names, help order, setup summaries and startup hints are shared. Replace
 with `telegram`, `whatsapp` or `reddit` for the same operations.
 
 ```sh
-pnpm apps-of-dots list
-pnpm apps-of-dots discord tools
-pnpm apps-of-dots discord doctor
-pnpm apps-of-dots discord doctor --live
-pnpm apps-of-dots discord logs --follow
-pnpm apps-of-dots discord restart
-pnpm apps-of-dots discord stop
+pnpm apps-of-agents list
+pnpm apps-of-agents discord tools
+pnpm apps-of-agents discord doctor
+pnpm apps-of-agents discord doctor --live
+pnpm apps-of-agents discord logs --follow
+pnpm apps-of-agents discord restart
+pnpm apps-of-agents discord stop
 ```
 
 `doctor` checks local setup. Use `doctor --live` for account checks with these prerequisites;
@@ -246,8 +246,8 @@ diagnostics never start or stop a tunnel for you:
 stop it. **After a reboot, run `start` again**; this version does not install a login or boot
 service. The host must remain online.
 
-Setup, status, tools, and diagnostics offer `--json`. Use `--home <path>` or `APPS_OF_DOTS_HOME` for
-an isolated installation. KakaoTalk and Recly remain external projects; this CLI does not change
+Setup, status, tools, and diagnostics offer `--json`. Use `--home <path>` or `APPS_OF_AGENTS_HOME`
+for an isolated installation. KakaoTalk and Recly remain external projects; this CLI does not change
 their installations.
 
 ## Project status

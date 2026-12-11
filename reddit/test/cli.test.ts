@@ -50,7 +50,7 @@ test(
     assert.deepEqual(status.events, { subscriptions: 0, pending: 0, queued: 0 });
     await assert.rejects(command("setup", "--skip-validation", "--json"), /Stop Reddit/);
     await writeFile(
-      join(home, "tunnel-state", "apps-of-dots-reddit.log"),
+      join(home, "tunnel-state", "apps-of-agents-reddit.log"),
       "example fake-bot-token\n",
     );
     const logs = await command("logs");

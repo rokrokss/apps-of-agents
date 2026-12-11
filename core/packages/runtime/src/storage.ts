@@ -5,14 +5,14 @@ import { delimiter, isAbsolute, join, resolve } from "node:path";
 import { randomUUID } from "node:crypto";
 
 export function dataHome(override?: string): string {
-  if (override || process.env.APPS_OF_DOTS_HOME) {
-    return resolve(override || process.env.APPS_OF_DOTS_HOME!);
+  if (override || process.env.APPS_OF_AGENTS_HOME) {
+    return resolve(override || process.env.APPS_OF_AGENTS_HOME!);
   }
   const base =
     process.platform === "darwin"
       ? join(homedir(), "Library", "Application Support")
       : process.env.XDG_DATA_HOME || join(homedir(), ".local", "share");
-  return join(base, "apps-of-dots");
+  return join(base, "apps-of-agents");
 }
 
 export async function privateDirectory(path: string): Promise<void> {

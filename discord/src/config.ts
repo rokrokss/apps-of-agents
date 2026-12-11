@@ -6,7 +6,7 @@ import {
   privateWrite,
   readOptional,
   validateSecret,
-} from "@apps-of-dots/runtime";
+} from "@apps-of-agents/runtime";
 
 export interface DiscordConfig {
   version: 1;
@@ -38,7 +38,7 @@ export function parseConfig(raw: string): DiscordConfig {
   try {
     value = JSON.parse(raw) as DiscordConfig;
   } catch {
-    throw new Error("Invalid Discord config JSON. Run apps-of-dots discord setup.");
+    throw new Error("Invalid Discord config JSON. Run apps-of-agents discord setup.");
   }
   if (
     !value ||
@@ -53,7 +53,7 @@ export function parseConfig(raw: string): DiscordConfig {
     !/^[0-9a-f-]{36}$/.test(value.secretId ?? "")
   ) {
     throw new Error(
-      "Unsupported or invalid Discord configuration. Run apps-of-dots discord setup.",
+      "Unsupported or invalid Discord configuration. Run apps-of-agents discord setup.",
     );
   }
   return value;
@@ -66,7 +66,7 @@ export async function loadConfig(home: string): Promise<DiscordConfig | undefine
 
 export async function requireConfig(home: string): Promise<DiscordConfig> {
   const config = await loadConfig(home);
-  if (!config) throw new Error("Discord is not configured. Run apps-of-dots discord setup.");
+  if (!config) throw new Error("Discord is not configured. Run apps-of-agents discord setup.");
   return config;
 }
 
@@ -74,7 +74,7 @@ export async function readSecrets(home: string, config: DiscordConfig) {
   const paths = secretPaths(home, config);
   const [bot, tunnel] = await Promise.all([readOptional(paths.bot), readOptional(paths.tunnel)]);
   if (!bot || !tunnel)
-    throw new Error("Discord credentials are missing. Run apps-of-dots discord setup.");
+    throw new Error("Discord credentials are missing. Run apps-of-agents discord setup.");
   return { bot: validateSecret(bot, "Bot token"), tunnel: validateSecret(tunnel, "Tunnel key") };
 }
 

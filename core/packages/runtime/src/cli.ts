@@ -56,10 +56,10 @@ export function setupSummary(result: SetupResult): string {
 export function printStartupHint(app: string, status: RuntimeStatus, json = false): void {
   if (json) return;
   if (!status.processRunning || !status.healthy)
-    console.log(`Check apps-of-dots ${app} doctor and apps-of-dots ${app} logs for details.`);
+    console.log(`Check apps-of-agents ${app} doctor and apps-of-agents ${app} logs for details.`);
   else if (!status.ready)
     console.log(
-      `Still starting. Run apps-of-dots ${app} status again before connecting the plugin.`,
+      `Still starting. Run apps-of-agents ${app} status again before connecting the plugin.`,
     );
 }
 
@@ -70,7 +70,7 @@ export function printTools(
 ): void {
   if (json) printResult(tools, true);
   else {
-    console.log(`${tools.length} tools · apps-of-dots ${name}\n`);
+    console.log(`${tools.length} tools · apps-of-agents ${name}\n`);
     for (const tool of tools)
       console.log(`${tool.name}\n  ${tool.description?.replaceAll("\n", " ") ?? ""}`);
   }

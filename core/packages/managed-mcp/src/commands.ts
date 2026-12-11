@@ -13,7 +13,7 @@ import {
   type SetupResult,
   runCommand,
   tunnelEnvironment,
-} from "@apps-of-dots/runtime";
+} from "@apps-of-agents/runtime";
 import {
   loadConfig,
   requireConfig,
@@ -64,7 +64,7 @@ export async function managedRuntime(
 export async function requireStopped(home: string, app: ManagedIntegration): Promise<void> {
   const c = await loadConfig(home, app.id);
   if (c && (await (await managedRuntime(home, app, c)).status()).processRunning)
-    throw new Error(`Stop ${app.name} first: apps-of-dots ${app.id} stop`);
+    throw new Error(`Stop ${app.name} first: apps-of-agents ${app.id} stop`);
 }
 
 export function registerManaged(
@@ -89,7 +89,7 @@ export function registerManaged(
     await requireStopped(directory, app);
     const interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY && !options.json);
     await withAppLock(directory, app.id, async () => {
-      if (interactive) prompts.intro(`apps-of-dots · ${app.name}`);
+      if (interactive) prompts.intro(`apps-of-agents · ${app.name}`);
       const result = await app.setup(directory, options);
       if (interactive) prompts.outro(setupSummary(result));
       else print(result, options.json);
@@ -106,7 +106,7 @@ export function registerManaged(
       print({ installed: true, source: app.source.directory }, options.json);
       if (!options.json)
         console.log(
-          `Next: apps-of-dots ${app.id} login, or apps-of-dots ${app.id} start if already signed in.`,
+          `Next: apps-of-agents ${app.id} login, or apps-of-agents ${app.id} start if already signed in.`,
         );
     });
   command
@@ -115,7 +115,7 @@ export function registerManaged(
     .action(async () => {
       const directory = home();
       if (!process.stdin.isTTY || !process.stdout.isTTY)
-        throw new Error(`Run apps-of-dots ${app.id} login in an interactive terminal.`);
+        throw new Error(`Run apps-of-agents ${app.id} login in an interactive terminal.`);
       await requireStopped(directory, app);
       await requireInstallation(directory, app.source);
       await withAppLock(directory, app.id, () => app.login(directory));
@@ -129,7 +129,7 @@ export function registerManaged(
         const directory = home();
         const config = await loadConfig(directory, app.id);
         if (!config && action === "status") {
-          print({ state: "not configured", next: `apps-of-dots ${app.id} setup` }, options.json);
+          print({ state: "not configured", next: `apps-of-agents ${app.id} setup` }, options.json);
           return;
         }
         const runner = await managedRuntime(directory, app, config);
@@ -222,7 +222,7 @@ export function registerManaged(
       const directory = home();
       const c = await requireConfig(directory, app.id);
       const status = await (await managedRuntime(directory, app, c)).status();
-      if (!status.logPath) throw new Error(`No logs yet. Run apps-of-dots ${app.id} start.`);
+      if (!status.logPath) throw new Error(`No logs yet. Run apps-of-agents ${app.id} start.`);
       await showLogs(
         status.logPath,
         Object.values(await readSecrets(directory, app.id, c)),

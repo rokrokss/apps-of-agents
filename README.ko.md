@@ -1,6 +1,6 @@
 <div align="center">
-  <img src="brand/out/banner-1400x560.png" alt="apps of dots: 내 앱을 내 dot에 연결" width="100%" />
-  <h1>apps of dots</h1>
+  <img src="brand/out/banner-1400x560.png" alt="apps of agents: 내 앱을 내 dot에 연결" width="100%" />
+  <h1>apps of agents</h1>
   <p>내 앱을 OpenAI dot에 연결하는 셀프 호스팅 MCP 모음입니다.</p>
   <p>
     <b>Discord·Telegram·WhatsApp·Reddit MCP를 내 컴퓨터에서 실행하고, 나만의 Secure MCP Tunnel로
@@ -8,7 +8,7 @@
     나가는 연결만 사용합니다. 공개 서버도, 포트 개방도, ngrok이나 Tailscale Funnel도 필요 없습니다.
   </p>
   <p>
-    <a href="https://github.com/rokrokss/apps-of-dots/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rokrokss/apps-of-dots/actions/workflows/ci.yml/badge.svg" /></a>
+    <a href="https://github.com/rokrokss/apps-of-agents/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/rokrokss/apps-of-agents/actions/workflows/ci.yml/badge.svg" /></a>
     <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-245d47" /></a>
     <img alt="Node.js 24+" src="https://img.shields.io/badge/node-24%2B-6e8c64" />
     <img alt="macOS and Linux" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux-8aa77e" />
@@ -25,7 +25,7 @@
 ## 소개
 
 [dots](https://openai.com/ko-KR/index/introducing-dots/)는 ChatGPT에서 상시 작동하는 OpenAI의
-에이전트이며, 플러그인을 통해 여러 앱에 연결됩니다. apps of dots는 직접 실행하는 앱을 여기에
+에이전트이며, 플러그인을 통해 여러 앱에 연결됩니다. apps of agents는 직접 실행하는 앱을 여기에
 더합니다. 각 앱은 내 컴퓨터의 로컬 MCP 서버로 실행되고, Secure MCP Tunnel이 공개 서버 없이 지원되는
 OpenAI 클라이언트와 연결합니다. 하나의 명령줄과 로컬 설정 화면으로 모두 관리합니다.
 
@@ -44,20 +44,20 @@ Discord **MCP Events는 구현하지 않습니다**. Discord의 예약 이벤트
 ## 동작 방식
 
 <p align="center">
-  <img src="brand/out/how-it-works.png" alt="앱 계정, 내 컴퓨터의 apps of dots, Secure MCP Tunnel, ChatGPT의 내 dot 순서로 연결" width="100%" />
+  <img src="brand/out/how-it-works.png" alt="앱 계정, 내 컴퓨터의 apps of agents, Secure MCP Tunnel, ChatGPT의 내 dot 순서로 연결" width="100%" />
 </p>
 
 계정 정보와 세션은 내 컴퓨터의 비공개 데이터 폴더에 남습니다. 공식 tunnel-client는 OpenAI로 나가는
 HTTPS 연결만 만들기 때문에 포트 개방이나 포트 포워딩, 리버스 프록시가 필요 없고 ngrok·Cloudflare
-Tunnel·Tailscale Funnel로 외부에 노출할 것도 없습니다. apps of dots가 실행하는 어떤 것도 인터넷에서
-직접 접근할 수 없습니다. 이 터널을 ChatGPT에 사용자 지정 MCP 서버로 추가하면 됩니다. 프로세스와 인증
-정보 처리는 [아키텍처 문서](core/docs/architecture.md)를 참고하세요.
+Tunnel·Tailscale Funnel로 외부에 노출할 것도 없습니다. apps of agents가 실행하는 어떤 것도
+인터넷에서 직접 접근할 수 없습니다. 이 터널을 ChatGPT에 사용자 지정 MCP 서버로 추가하면 됩니다.
+프로세스와 인증 정보 처리는 [아키텍처 문서](core/docs/architecture.md)를 참고하세요.
 
 ## 설치
 
 ```sh
-git clone https://github.com/rokrokss/apps-of-dots.git
-cd apps-of-dots
+git clone https://github.com/rokrokss/apps-of-agents.git
+cd apps-of-agents
 pnpm install --frozen-lockfile
 pnpm build
 ```
@@ -82,11 +82,11 @@ brew install node pnpm uv go openai/tools/tunnel-client
 </details>
 
 <details>
-<summary><strong><code>apps-of-dots</code> 명령으로 실행하기</strong></summary>
+<summary><strong><code>apps-of-agents</code> 명령으로 실행하기</strong></summary>
 
-빌드 후 `pnpm link --global`을 사용하면 `apps-of-dots discord setup`처럼 실행할 수 있습니다. pnpm의
-전역 실행 경로가 PATH에 있어야 하고, 이 체크아웃을 유지해야 합니다. 아직 npm에 게시된 패키지는
-없습니다.
+빌드 후 `pnpm link --global`을 사용하면 `apps-of-agents discord setup`처럼 실행할 수 있습니다.
+pnpm의 전역 실행 경로가 PATH에 있어야 하고, 이 체크아웃을 유지해야 합니다. 아직 npm에 게시된
+패키지는 없습니다.
 
 </details>
 
@@ -94,8 +94,9 @@ brew install node pnpm uv go openai/tools/tunnel-client
 <summary><strong>노트북과 여러 컴퓨터</strong></summary>
 
 - 컴퓨터마다 따로 설정하고 Telegram·WhatsApp은 해당 컴퓨터에서 QR로 로그인하세요. 비공개 데이터
-  폴더(macOS는 `~/Library/Application Support/apps-of-dots`)를 복사하지 마세요. 절대 경로와 로컬에서
-  빌드한 바이너리가 들어 있고, Telegram 세션을 두 컴퓨터에서 동시에 쓰면 중복 세션 오류가 납니다.
+  폴더(macOS는 `~/Library/Application Support/apps-of-agents`)를 복사하지 마세요. 절대 경로와
+  로컬에서 빌드한 바이너리가 들어 있고, Telegram 세션을 두 컴퓨터에서 동시에 쓰면 중복 세션 오류가
+  납니다.
 - 터널 ID 하나에는 클라이언트를 하나만 실행합니다. 컴퓨터마다 별도의 터널 ID를 쓰거나 기존 터널을
   먼저 중지하세요.
 - 터널을 중지해도 계정 세션은 해제되지 않습니다. 더 이상 쓰지 않는 컴퓨터는 Telegram·WhatsApp 기기
@@ -110,7 +111,7 @@ brew install node pnpm uv go openai/tools/tunnel-client
 [설치](#설치) 후 아래 명령을 실행하면 로컬 설정 화면이 열립니다.
 
 ```sh
-pnpm apps-of-dots ui
+pnpm apps-of-agents ui
 ```
 
 <p align="center">
@@ -147,9 +148,9 @@ ID도 함께 보여줍니다. Telegram·WhatsApp은 웹에 표시된 QR을 휴�
 Discord 봇 토큰, OpenAI 터널 ID와 실행용 키가 필요합니다.
 
 ```sh
-pnpm apps-of-dots discord setup
-pnpm apps-of-dots discord start
-pnpm apps-of-dots discord status
+pnpm apps-of-agents discord setup
+pnpm apps-of-agents discord start
+pnpm apps-of-agents discord status
 ```
 
 설정 과정에서 토큰과 키는 숨김 입력으로 받습니다. Discord Developer Portal에서 **Message Content**와
@@ -169,9 +170,9 @@ Reddit은 **내가 운영하는 서브레딧 하나**에서 동작합니다. Red
 연동의 봇을 써도 됩니다), 그리고 Reddit용 터널이 필요합니다.
 
 ```sh
-pnpm apps-of-dots reddit setup --outbox-channel <id> --inbox-channel <id> --bridge-bot <id>
-pnpm apps-of-dots reddit start
-pnpm apps-of-dots reddit status
+pnpm apps-of-agents reddit setup --outbox-channel <id> --inbox-channel <id> --bridge-bot <id>
+pnpm apps-of-agents reddit start
+pnpm apps-of-agents reddit status
 ```
 
 설정은 봇이 두 채널을 읽을 수 있는지 확인하고 봇의 사용자 ID를 알려줍니다. 이 ID를 Reddit의 브리지
@@ -189,15 +190,15 @@ Discord·Telegram·WhatsApp·Reddit MCP 구현은 모두 이 레포의 `discord/
 로컬 WhatsApp 브리지를 빌드합니다([필요 항목](#설치) 참고). 앱별로 별도의 터널 ID를 사용하세요.
 
 ```sh
-pnpm apps-of-dots telegram setup
-pnpm apps-of-dots telegram login
-pnpm apps-of-dots telegram start
-pnpm apps-of-dots telegram status
+pnpm apps-of-agents telegram setup
+pnpm apps-of-agents telegram login
+pnpm apps-of-agents telegram start
+pnpm apps-of-agents telegram status
 
-pnpm apps-of-dots whatsapp setup
-pnpm apps-of-dots whatsapp login
-pnpm apps-of-dots whatsapp start
-pnpm apps-of-dots whatsapp status
+pnpm apps-of-agents whatsapp setup
+pnpm apps-of-agents whatsapp login
+pnpm apps-of-agents whatsapp start
+pnpm apps-of-agents whatsapp status
 ```
 
 Telegram은 `my.telegram.org`의 API ID/hash가 필요합니다. 웹 설정 화면이나 CLI `login`에 표시된 QR을
@@ -211,12 +212,12 @@ Telegram은 `my.telegram.org`의 API ID/hash가 필요합니다. 웹 설정 화�
 바꿔 같은 운영 명령을 사용할 수 있습니다.
 
 ```sh
-pnpm apps-of-dots discord tools
-pnpm apps-of-dots discord doctor
-pnpm apps-of-dots discord doctor --live
-pnpm apps-of-dots discord logs --follow
-pnpm apps-of-dots discord restart
-pnpm apps-of-dots discord stop
+pnpm apps-of-agents discord tools
+pnpm apps-of-agents discord doctor
+pnpm apps-of-agents discord doctor --live
+pnpm apps-of-agents discord logs --follow
+pnpm apps-of-agents discord restart
+pnpm apps-of-agents discord stop
 ```
 
 `doctor`는 로컬 설정을 검사합니다. 계정까지 확인하는 `doctor --live`의 실행 조건은 다음과 같습니다.

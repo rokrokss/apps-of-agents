@@ -1,5 +1,5 @@
 import { open, stat } from "node:fs/promises";
-import { redact } from "@apps-of-dots/runtime";
+import { redact } from "@apps-of-agents/runtime";
 
 export async function showLogs(path: string, secrets: string[], follow: boolean): Promise<void> {
   let offset: number | undefined;

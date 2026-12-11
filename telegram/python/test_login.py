@@ -63,7 +63,7 @@ class LoginTests(unittest.IsolatedAsyncioTestCase):
             patch.object(login, "TelegramClient", return_value=client),
             patch.object(login.sys, "argv", ["login.py", "--check"] if check else ["login.py", "--web"]),
             patch.dict(login.os.environ, {
-                "APPS_OF_DOTS_LOGIN_EVENTS": "3", "TELEGRAM_SESSION_NAME": "/fake/account",
+                "APPS_OF_AGENTS_LOGIN_EVENTS": "3", "TELEGRAM_SESSION_NAME": "/fake/account",
                 "TELEGRAM_API_ID": "123", "TELEGRAM_API_HASH": "a" * 32,
                 "TELEGRAM_DEVICE_MODEL": "test",
             }),

@@ -55,7 +55,7 @@ for (const source of [telegram, whatsapp]) {
       assert.equal(JSON.parse((await command("start", "--json")).stdout).ready, true);
       await assert.rejects(command("setup", "--skip-install", "--json"), /Stop .* first/);
       await assert.rejects(command("install", "--json"), /Stop .* first/);
-      const log = join(home, "tunnel-state", `apps-of-dots-${source.app}.log`);
+      const log = join(home, "tunnel-state", `apps-of-agents-${source.app}.log`);
       await writeFile(log, "test-tunnel-key is not printed\n");
       const output = (await command("logs")).stdout;
       assert.match(output, /\[redacted\]/);
@@ -69,7 +69,10 @@ for (const source of [telegram, whatsapp]) {
         .split("\n")
         .map((line) => JSON.parse(line));
       const connect = calls.find((call) => call.args[1] === "connect");
-      assert.equal(connect.args[connect.args.indexOf("--alias") + 1], `apps-of-dots-${source.app}`);
+      assert.equal(
+        connect.args[connect.args.indexOf("--alias") + 1],
+        `apps-of-agents-${source.app}`,
+      );
       assert.ok(connect.args[connect.args.indexOf("--runtime-api-key") + 1].startsWith("file:"));
       assert.ok(!JSON.stringify(calls).includes("test-tunnel-key"));
     },

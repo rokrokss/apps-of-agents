@@ -892,7 +892,7 @@ console_handler.setLevel(logging.ERROR)  # Set to ERROR for production, INFO for
 # top-level main.py, even though runtime code now lives inside telegram_mcp/.
 package_dir = os.path.dirname(os.path.abspath(__file__))
 script_dir = PROJECT_ROOT
-# apps-of-dots: keep account diagnostics outside the source checkout.
+# apps-of-agents: keep account diagnostics outside the source checkout.
 log_file_path = os.getenv("TELEGRAM_LOG_FILE") or os.path.join(script_dir, "mcp_errors.log")
 
 try:

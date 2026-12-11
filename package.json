@@ -1,5 +1,5 @@
 {
-  "name": "apps-of-dots",
+  "name": "apps-of-agents",
   "version": "0.1.0",
   "private": true,
   "description": "Self-hosted MCP integrations for OpenAI dots",
@@ -10,11 +10,11 @@
   },
   "packageManager": "pnpm@10.28.2",
   "bin": {
-    "apps-of-dots": "dist/cli.js"
+    "apps-of-agents": "dist/cli.js"
   },
   "scripts": {
     "build": "pnpm -r build && tsc -p tsconfig.json && node core/scripts/copy-ui.mjs",
-    "apps-of-dots": "node dist/cli.js",
+    "apps-of-agents": "node dist/cli.js",
     "dev": "tsx core/src/cli.ts",
     "test": "pnpm build && node --import tsx --test core/test/*.test.ts discord/test/*.test.ts discord/server/test/*.test.ts telegram/test/*.test.ts whatsapp/test/*.test.ts reddit/test/*.test.ts reddit/devvit/test/*.test.ts core/packages/runtime/test/*.test.ts core/packages/managed-mcp/test/*.test.ts",
     "typecheck": "pnpm -r typecheck && tsc -p tsconfig.json --noEmit",
@@ -23,12 +23,12 @@
     "check": "prettier --check . && pnpm typecheck"
   },
   "dependencies": {
-    "@apps-of-dots/discord": "workspace:*",
-    "@apps-of-dots/managed-mcp": "workspace:*",
-    "@apps-of-dots/reddit": "workspace:*",
-    "@apps-of-dots/runtime": "workspace:*",
-    "@apps-of-dots/telegram": "workspace:*",
-    "@apps-of-dots/whatsapp": "workspace:*",
+    "@apps-of-agents/discord": "workspace:*",
+    "@apps-of-agents/managed-mcp": "workspace:*",
+    "@apps-of-agents/reddit": "workspace:*",
+    "@apps-of-agents/runtime": "workspace:*",
+    "@apps-of-agents/telegram": "workspace:*",
+    "@apps-of-agents/whatsapp": "workspace:*",
     "commander": "15.0.0",
     "qrcode": "1.5.4"
   },

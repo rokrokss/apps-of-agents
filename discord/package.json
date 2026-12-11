@@ -1,5 +1,5 @@
 {
-  "name": "@apps-of-dots/discord",
+  "name": "@apps-of-agents/discord",
   "version": "0.1.0",
   "private": true,
   "description": "All Discord MCP tools over OpenAI Secure MCP Tunnel",
@@ -12,11 +12,11 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@apps-of-dots/managed-mcp": "workspace:*",
-    "@apps-of-dots/runtime": "workspace:*",
+    "@apps-of-agents/managed-mcp": "workspace:*",
+    "@apps-of-agents/runtime": "workspace:*",
     "@clack/prompts": "1.8.1",
     "@modelcontextprotocol/sdk": "1.32.1",
-    "@apps-of-dots/discord-server": "workspace:*",
+    "@apps-of-agents/discord-server": "workspace:*",
     "commander": "15.0.0"
   }
 }

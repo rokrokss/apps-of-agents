@@ -1,6 +1,6 @@
 # core
 
-Shared code behind the `apps-of-dots` command. App integrations live at the repository root.
+Shared code behind the `apps-of-agents` command. App integrations live at the repository root.
 
 | Directory   | Contents                                                      |
 | ----------- | ------------------------------------------------------------- |
